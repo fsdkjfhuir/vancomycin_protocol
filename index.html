@@ -3,104 +3,83 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>バンコマイシン TDM 解析ツール | トラフ値・ベイジアン・2点採血一次速度論</title>
+    <title>バンコマイシン TDM ツール</title>
     <style>
 :root {
-  --bg-page: #f1f5f9;
-  --bg-surface: #ffffff;
-  --bg-subtle: #f8fafc;
-  --border-color: #e2e8f0;
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --subtle: #f8fafc;
+  --border: #e2e8f0;
   --border-strong: #cbd5e1;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
+  --text: #0f172a;
+  --text-sub: #475569;
   --text-muted: #64748b;
 
-  --navy-dark: #0b2545;
-  --navy-mid: #133c6d;
-  --primary: #0f62fe;
-  --primary-hover: #0353e9;
+  --navy: #0f294a;
+  --primary: #1d4ed8;
   --primary-soft: #eff6ff;
 
   --ok-bg: #f0fdf4;
   --ok-border: #86efac;
   --ok-text: #166534;
-  --ok-accent: #16a34a;
 
-  --warn-bg: #fffbeb;
-  --warn-border: #fcd34d;
-  --warn-text: #92400e;
-  --warn-accent: #d97706;
+  --low-bg: #f0f9ff;
+  --low-border: #7dd3fc;
+  --low-text: #075985;
 
-  --danger-bg: #fef2f2;
-  --danger-border: #fca5a5;
-  --danger-text: #991b1b;
-  --danger-accent: #dc2626;
+  --high-bg: #fffbeb;
+  --high-border: #fcd34d;
+  --high-text: #92400e;
 
-  --info-bg: #f0f9ff;
-  --info-border: #bae6fd;
-  --info-text: #075985;
-  --info-accent: #0284c7;
+  --crit-bg: #fef2f2;
+  --crit-border: #fca5a5;
+  --crit-text: #991b1b;
 
-  --purple-bg: #f5f3ff;
-  --purple-border: #c4b5fd;
-  --purple-text: #5b21b6;
-
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
 }
 
-*, *::before, *::after {
-  box-sizing: border-box;
-}
+*, *::before, *::after { box-sizing: border-box; }
 
 body {
   margin: 0;
-  font-family: Inter, -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
-  background: var(--bg-page);
-  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  background: var(--bg);
+  color: var(--text);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 
-button, input, select, textarea {
-  font-family: inherit;
-}
-
-.hidden {
-  display: none !important;
-}
+button, input, select, textarea { font-family: inherit; }
+.hidden { display: none !important; }
 
 /* Header */
 .top-header {
-  background: linear-gradient(135deg, #0b2545, #133c6d 58%, #1b4f8a);
+  background: var(--navy);
   color: #fff;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .header-inner {
-  max-width: 1520px;
+  max-width: 1140px;
   margin: 0 auto;
-  padding: 14px 20px;
+  padding: 12px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
+  gap: 12px;
 }
 
 .brand-block {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .brand-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: 11px;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
   background: rgba(255, 255, 255, 0.14);
   display: grid;
   place-items: center;
@@ -110,1965 +89,1359 @@ button, input, select, textarea {
 
 .brand-block h1 {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   font-weight: 800;
   letter-spacing: -0.01em;
 }
 
 .header-sub {
-  margin: 2px 0 0;
-  font-size: 0.78rem;
+  margin: 0;
+  font-size: 0.72rem;
   color: #cbd5e1;
 }
 
-.header-right {
+.header-actions {
   display: flex;
-  align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
 }
 
-.ref-pill, .target-pill {
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 4px 10px;
-  border-radius: 999px;
-}
-
-.ref-pill {
-  background: rgba(147, 197, 253, 0.22);
-  color: #dbeafe;
-  border: 1px solid rgba(147, 197, 253, 0.35);
-}
-
-.target-pill {
-  background: rgba(74, 222, 128, 0.2);
-  color: #dcfce7;
-  border: 1px solid rgba(74, 222, 128, 0.35);
-}
-
-.btn-header-copy {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: #ffffff;
-  color: var(--navy-dark);
-  border: none;
+.btn-header-ghost {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 8px;
   padding: 6px 12px;
   font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
-  transition: background 0.15s, transform 0.1s;
 }
+.btn-header-ghost:hover { background: rgba(255, 255, 255, 0.2); }
 
-.btn-header-copy:hover {
-  background: #e0f2fe;
-}
-
-/* Disclaimer */
-.disclaimer-bar {
-  background: var(--warn-bg);
-  border-bottom: 1px solid #fde68a;
-  color: #78350f;
-  font-size: 0.76rem;
-}
-
-.disclaimer-inner {
-  max-width: 1520px;
-  margin: 0 auto;
-  padding: 7px 20px;
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.disclaimer-icon {
-  flex-shrink: 0;
-  color: var(--warn-accent);
-  font-weight: 700;
-}
-
-/* Main Workspace Layout */
-.workspace {
-  max-width: 1520px;
-  margin: 0 auto;
-  padding: 18px 20px 44px;
-  display: grid;
-  grid-template-columns: 356px minmax(0, 1fr);
-  gap: 20px;
-  align-items: start;
-}
-
-/* Patient Sidebar */
-.patient-panel {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  padding: 16px;
-  box-shadow: var(--shadow-sm);
-  position: sticky;
-  top: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 13px;
-}
-
-.panel-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.panel-title-row {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--navy-dark);
-}
-
-.panel-title-row h2 {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 800;
-}
-
-.btn-ghost-sm {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  border: 1px solid var(--border-color);
-  background: var(--bg-subtle);
-  color: var(--text-secondary);
-  font-size: 0.74rem;
-  font-weight: 600;
-  padding: 5px 10px;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition: all 0.15s;
-}
-
-.btn-ghost-sm:hover {
-  background: #e2e8f0;
-  color: var(--text-primary);
-}
-
-.btn-primary-sm {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
+.btn-header-primary {
+  background: #fff;
+  color: var(--navy);
   border: none;
-  background: var(--primary);
-  color: #fff;
+  border-radius: 8px;
+  padding: 6px 13px;
   font-size: 0.78rem;
-  font-weight: 700;
-  padding: 7px 13px;
-  border-radius: var(--radius-sm);
+  font-weight: 800;
   cursor: pointer;
-  transition: background 0.15s;
 }
+.btn-header-primary:hover { background: #e0f2fe; }
 
-.btn-primary-sm:hover {
-  background: var(--primary-hover);
-}
-
-.btn-outline-primary {
-  border: 1.5px solid var(--primary);
-  background: var(--primary-soft);
-  color: var(--primary);
-  font-size: 0.77rem;
-  font-weight: 700;
-  padding: 6px 12px;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.15s;
-}
-
-.btn-outline-primary:hover {
-  background: var(--primary);
-  color: #fff;
-}
-
-.presets-section {
+/* Main Container */
+.app-shell {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 16px 20px 36px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 14px;
 }
 
-.field-hint {
-  font-size: 0.72rem;
+/* Step 1: Compact Single-Row Patient Strip */
+.patient-strip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  box-shadow: var(--shadow);
+}
+
+.patient-strip-main {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ps-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ps-field label, .field label {
+  font-size: 0.73rem;
   font-weight: 700;
+  color: var(--text-sub);
+}
+
+.field label small {
+  font-weight: 500;
   color: var(--text-muted);
 }
 
-.preset-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-
-.preset-chip {
-  border: 1px solid var(--border-color);
-  background: var(--bg-subtle);
-  color: var(--text-secondary);
-  font-size: 0.71rem;
-  font-weight: 600;
-  padding: 3px 8px;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-
-.preset-chip:hover {
-  border-color: var(--primary);
-  color: var(--primary);
-  background: var(--primary-soft);
-}
-
-.input-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.field-row-2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 9px;
-}
-
-.field-group {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.field-group label {
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: var(--text-secondary);
-}
-
-.input-with-unit {
+.input-unit {
   position: relative;
   display: flex;
   align-items: center;
 }
 
-.input-with-unit input {
+.input-unit input {
   width: 100%;
-  padding: 7px 46px 7px 9px;
+  padding: 8px 44px 8px 10px;
   border: 1.5px solid var(--border-strong);
   border-radius: var(--radius-sm);
-  font-size: 0.92rem;
+  font-size: 0.98rem;
   font-weight: 700;
-  color: var(--text-primary);
+  color: var(--text);
   font-variant-numeric: tabular-nums;
   background: #fff;
-  transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-.input-with-unit.highlight-input input {
+.input-unit.sm input {
+  width: 92px;
+  padding: 6px 34px 6px 8px;
+  font-size: 0.9rem;
+}
+
+.input-unit.accent input {
   border-color: var(--primary);
   background: #f8fbff;
 }
 
-.input-with-unit input:focus {
+.input-unit input:focus {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(15, 98, 254, 0.16);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
 }
 
-.input-with-unit .unit {
+.input-unit span {
   position: absolute;
   right: 8px;
-  font-size: 0.71rem;
+  font-size: 0.7rem;
   font-weight: 600;
   color: var(--text-muted);
   pointer-events: none;
 }
 
-.segmented-control {
+.seg {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   background: #e2e8f0;
   padding: 3px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   gap: 3px;
 }
 
-.segmented-control.weight-control {
-  grid-template-columns: repeat(4, 1fr);
-}
+.seg.sm button { padding: 5px 10px; font-size: 0.78rem; }
+.seg.three { grid-template-columns: repeat(3, 1fr); }
+.seg.four { grid-template-columns: repeat(4, 1fr); }
+.seg.vertical { grid-template-columns: 1fr; }
 
-.segmented-control.three-col {
-  grid-template-columns: repeat(3, 1fr);
-}
-
-.segmented-control button {
+.seg button {
   border: none;
   background: transparent;
-  color: var(--text-secondary);
-  font-size: 0.73rem;
+  color: var(--text-sub);
+  font-size: 0.77rem;
   font-weight: 700;
-  padding: 6px 5px;
+  padding: 6px 8px;
   border-radius: 6px;
   cursor: pointer;
-  transition: all 0.15s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.25;
 }
 
-.segmented-control button.active {
+.seg button small {
+  font-size: 0.64rem;
+  font-weight: 600;
+  opacity: 0.78;
+}
+
+.seg button.active {
   background: #fff;
   color: var(--primary);
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
 }
 
-.checkbox-inline {
-  display: flex;
-  align-items: flex-start;
-  gap: 7px;
-  font-size: 0.74rem;
-  color: var(--text-secondary);
-  cursor: pointer;
-}
-
-.checkbox-inline input {
-  margin-top: 2px;
-}
-
-/* Metrics Card */
-.metrics-card {
-  background: linear-gradient(180deg, #f8fafc, #eff6ff);
-  border: 1.5px solid #bfdbfe;
-  border-radius: var(--radius-md);
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-.metric-label-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.metric-title {
-  font-size: 0.74rem;
-  font-weight: 800;
-  color: #1e3a8a;
-}
-
-.stage-badge {
-  font-size: 0.68rem;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 999px;
-}
-
-.stage-normal { background: #dcfce7; color: #166534; }
-.stage-moderate { background: #fef3c7; color: #92400e; }
-.stage-severe { background: #ffedd5; color: #9a3412; }
-.stage-critical { background: #fee2e2; color: #991b1b; }
-.stage-arc { background: #dbeafe; color: #1e40af; }
-.stage-dialysis { background: #ede9fe; color: #5b21b6; }
-
-.crcl-value-row {
+.ps-crcl {
   display: flex;
   align-items: baseline;
   gap: 6px;
-  flex-wrap: wrap;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--primary-soft);
+  border: 1px solid #bfdbfe;
+  margin-left: 4px;
 }
 
-.crcl-big-num {
-  font-size: 1.9rem;
+.ps-crcl-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #1e40af;
+}
+
+.ps-crcl-val {
+  font-size: 1.05rem;
   font-weight: 800;
-  line-height: 1;
-  color: var(--navy-dark);
+  color: var(--navy);
   font-variant-numeric: tabular-nums;
 }
 
-.crcl-unit {
-  font-size: 0.82rem;
+.ps-crcl-unit {
+  font-size: 0.72rem;
+  color: var(--text-sub);
   font-weight: 600;
-  color: #334155;
 }
 
-.basis-pill {
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: #1d4ed8;
-  background: #dbeafe;
-  padding: 2px 7px;
-  border-radius: 5px;
+.ps-right-btns {
   margin-left: auto;
-}
-
-.metrics-secondary-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 7px;
-  padding-top: 8px;
-  border-top: 1px dashed #bfdbfe;
-}
-
-.mini-metric {
   display: flex;
-  flex-direction: column;
-}
-
-.mini-label {
-  font-size: 0.67rem;
-  color: var(--text-muted);
-  font-weight: 600;
-}
-
-.mini-val {
-  font-size: 0.83rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  font-variant-numeric: tabular-nums;
-}
-
-.sub-box {
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 11px;
-  display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: 8px;
 }
 
-.sub-box-title {
-  font-size: 0.76rem;
-  font-weight: 800;
-  color: var(--navy-dark);
+.preset-select {
+  padding: 6px 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--subtle);
+  color: var(--text-sub);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.empiric-card {
+.btn-subtle {
+  padding: 6px 11px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--text-sub);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-subtle:hover { background: var(--subtle); color: var(--text); }
+
+/* Patient Detail Collapsible Drawer */
+.patient-detail-drawer {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.drawer-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.drawer-bottom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.check-simple {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--text-sub);
+  cursor: pointer;
+}
+
+.extra-stats {
+  font-size: 0.77rem;
+  color: var(--text-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.empiric-strip {
   background: #f0f9ff;
   border: 1px solid #bae6fd;
-  border-radius: var(--radius-md);
-  padding: 11px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.empiric-title {
-  font-size: 0.76rem;
-  font-weight: 800;
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  font-size: 0.8rem;
   color: #075985;
-}
-
-.empiric-row {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  font-size: 0.79rem;
-  gap: 6px;
-}
-
-.empiric-row strong {
-  color: var(--navy-dark);
-  font-variant-numeric: tabular-nums;
-}
-
-.empiric-sub {
-  font-size: 0.7rem;
-  color: #475569;
-}
-
-/* Main Right Pane */
-.main-pane {
-  display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: 14px;
-  min-width: 0;
-}
-
-/* Mode Tabs */
-.mode-tabs {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-}
-
-.mode-tab {
-  display: flex;
   align-items: center;
-  gap: 10px;
-  text-align: left;
-  padding: 11px 13px;
-  border-radius: var(--radius-md);
-  border: 1.5px solid var(--border-color);
-  background: var(--bg-surface);
-  color: var(--text-secondary);
+}
+
+/* Step 2: Clean 3-Tab Method Nav */
+.method-nav {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: #e2e8f0;
+  padding: 4px;
+  border-radius: var(--radius);
+  gap: 4px;
+}
+
+.method-tab {
+  border: none;
+  background: transparent;
+  color: var(--text-sub);
+  font-size: 0.9rem;
+  font-weight: 800;
+  padding: 10px 12px;
+  border-radius: 9px;
   cursor: pointer;
-  box-shadow: var(--shadow-sm);
   transition: all 0.15s;
 }
 
-.mode-tab:hover {
-  border-color: #93c5fd;
-  background: #f8fbff;
+.method-tab:hover { color: var(--text); }
+
+.method-tab.active {
+  background: #fff;
+  color: var(--navy);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
 }
 
-.mode-tab.active {
-  background: linear-gradient(135deg, #0b2545, #144075);
-  border-color: #0b2545;
-  color: #fff;
-  box-shadow: var(--shadow-md);
-}
-
-.tab-num {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: #e2e8f0;
-  color: var(--navy-dark);
-  font-size: 0.8rem;
-  font-weight: 800;
+/* Split Layout: Left Input (340px) + Right Answer (1fr) */
+.split-layout {
   display: grid;
-  place-items: center;
-  flex-shrink: 0;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
 }
 
-.mode-tab.active .tab-num {
-  background: rgba(255, 255, 255, 0.22);
-  color: #fff;
-}
-
-.tab-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.tab-text strong {
-  font-size: 0.85rem;
-  font-weight: 800;
-  line-height: 1.25;
-}
-
-.tab-text small {
-  font-size: 0.69rem;
-  opacity: 0.82;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* Cards */
-.tab-panel {
+.input-col, .result-col {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
 }
 
-.card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  padding: 18px 20px;
-  box-shadow: var(--shadow-sm);
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
 }
 
-.card-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 14px;
-}
-
-.card h2 {
-  margin: 0;
-  font-size: 1.05rem;
-  font-weight: 800;
-  color: var(--navy-dark);
-}
-
-.card h3 {
-  margin: 0 0 6px;
+.panel-title {
+  margin: 0 0 12px;
   font-size: 0.94rem;
   font-weight: 800;
-  color: var(--navy-dark);
+  color: var(--navy);
 }
 
-.card-desc {
-  margin: 3px 0 0;
-  font-size: 0.79rem;
-  color: var(--text-secondary);
+.sub-section-label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--primary);
+  margin-bottom: 7px;
 }
 
-.form-grid-4 {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-}
-
-.form-grid-3 {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-}
-
-.form-row-flex {
-  display: flex;
-  align-items: flex-end;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border-color);
-}
-
-.toggles-wrap {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  flex: 1;
-}
-
-.checkbox-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--border-color);
-  background: var(--bg-subtle);
-  font-size: 0.76rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  cursor: pointer;
-}
-
-.checkbox-pill:has(input:checked) {
-  border-color: #93c5fd;
-  background: var(--primary-soft);
-  color: #1e3a8a;
-}
-
-/* Status Banner & KPI Cards */
-.status-banner {
-  border-radius: var(--radius-md);
-  padding: 14px 16px;
-  border: 1.5px solid;
+.stack-fields {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 10px;
 }
 
-.tone-optimal { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
-.tone-low { background: var(--info-bg); border-color: var(--info-border); color: var(--info-text); }
-.tone-high { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
-.tone-critical { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
 
-.banner-top {
+.field-2col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.field-3col {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 8px;
+}
+
+.field-tip {
+  font-size: 0.71rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* Hero Answer Card (Result First!) */
+.hero-card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hero-card.tone-optimal { border-color: var(--ok-border); background: linear-gradient(180deg, #f7fef9, #ffffff 65%); }
+.hero-card.tone-low { border-color: var(--low-border); background: linear-gradient(180deg, #f5fbff, #ffffff 65%); }
+.hero-card.tone-high { border-color: var(--high-border); background: linear-gradient(180deg, #fffdf2, #ffffff 65%); }
+.hero-card.tone-critical { border-color: var(--crit-border); background: linear-gradient(180deg, #fff5f5, #ffffff 65%); }
+
+.hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.hero-metric {
+  display: flex;
+  flex-direction: column;
+}
+
+.hero-kicker {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-sub);
+}
+
+.hero-big {
+  font-size: 2.15rem;
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--navy);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.hero-big small {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.hero-rec-box {
+  background: var(--navy);
+  color: #fff;
+  border-radius: 10px;
+  padding: 10px 15px;
+  text-align: right;
+  min-width: 190px;
+}
+
+.hero-rec-box.hold-box {
+  background: #b91c1c;
+}
+
+.hero-rec-label {
+  font-size: 0.69rem;
+  color: #cbd5e1;
+  font-weight: 700;
+}
+
+.hero-rec-main {
+  font-size: 1.18rem;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+
+.hero-rec-sub {
+  font-size: 0.72rem;
+  color: #e2e8f0;
+}
+
+.hero-verdict-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
 }
 
-.banner-headline {
-  font-size: 0.96rem;
-  font-weight: 800;
-}
-
-.status-pill {
+.badge {
   display: inline-flex;
   align-items: center;
-  padding: 3px 9px;
+  padding: 3px 10px;
   border-radius: 999px;
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 800;
   white-space: nowrap;
 }
 
-.pill-optimal { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
-.pill-low { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
-.pill-high { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
-.pill-critical { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+.badge-optimal { background: #dcfce7; color: var(--ok-text); }
+.badge-low { background: #e0f2fe; color: var(--low-text); }
+.badge-high { background: #fef3c7; color: var(--high-text); }
+.badge-critical { background: #fee2e2; color: var(--crit-text); }
 
-.kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 11px;
-  margin: 14px 0;
-}
-
-.kpi-box {
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 12px 13px;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.kpi-box.kpi-accent {
-  background: linear-gradient(180deg, #eff6ff, #ffffff);
-  border-color: #93c5fd;
-}
-
-.kpi-label {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--text-muted);
-}
-
-.kpi-val {
-  font-size: 1.42rem;
-  font-weight: 800;
-  color: var(--navy-dark);
-  font-variant-numeric: tabular-nums;
-  line-height: 1.15;
-}
-
-.kpi-val small {
-  font-size: 0.74rem;
+.hero-verdict-text {
+  font-size: 0.84rem;
+  color: var(--text-sub);
   font-weight: 600;
-  color: var(--text-muted);
 }
 
-.kpi-sub {
-  font-size: 0.71rem;
-  color: var(--text-secondary);
+.hero-mini-stats {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: 0.8rem;
+  color: var(--text-sub);
+  font-variant-numeric: tabular-nums;
 }
 
-/* Range Gauge Bar */
-.range-gauge {
-  margin: 10px 0 4px;
+.hero-mini-stats strong { color: var(--navy); }
+
+.alert-note {
+  padding: 8px 11px;
+  border-radius: var(--radius-sm);
+  font-size: 0.77rem;
+  background: var(--high-bg);
+  border: 1px solid var(--high-border);
+  color: var(--high-text);
 }
 
+.alert-note.danger {
+  background: var(--crit-bg);
+  border-color: var(--crit-border);
+  color: var(--crit-text);
+}
+
+/* Range Gauge */
+.range-gauge { margin: 2px 0; }
 .gauge-track {
   position: relative;
-  height: 12px;
+  height: 10px;
   border-radius: 999px;
-  overflow: visible;
   background: #e2e8f0;
-  display: flex;
 }
-
-.gauge-zone-low {
-  position: absolute;
-  top: 0; bottom: 0;
-  background: #bae6fd;
-  border-radius: 999px 0 0 999px;
-}
-
-.gauge-zone-ok {
-  position: absolute;
-  top: 0; bottom: 0;
-  background: #86efac;
-}
-
-.gauge-zone-high {
-  position: absolute;
-  top: 0; bottom: 0;
-  background: #fca5a5;
-  border-radius: 0 999px 999px 0;
-}
-
-.gauge-ci {
-  position: absolute;
-  top: 2px;
-  bottom: 2px;
-  background: rgba(15, 98, 254, 0.38);
-  border: 1px solid #1d4ed8;
-  border-radius: 4px;
-  z-index: 2;
-}
-
+.gauge-zone-low { position: absolute; top: 0; bottom: 0; background: #bae6fd; border-radius: 999px 0 0 999px; }
+.gauge-zone-ok { position: absolute; top: 0; bottom: 0; background: #86efac; }
+.gauge-zone-high { position: absolute; top: 0; bottom: 0; background: #fca5a5; border-radius: 0 999px 999px 0; }
+.gauge-ci { position: absolute; top: 1px; bottom: 1px; background: rgba(29, 78, 216, 0.32); border: 1px solid #1d4ed8; border-radius: 4px; z-index: 2; }
 .gauge-marker {
-  position: absolute;
-  top: -4px;
-  width: 6px;
-  height: 20px;
-  margin-left: -3px;
-  background: #0b2545;
-  border: 2px solid #ffffff;
-  border-radius: 4px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
-  z-index: 3;
+  position: absolute; top: -4px; width: 6px; height: 18px; margin-left: -3px;
+  background: var(--navy); border: 2px solid #fff; border-radius: 4px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.3); z-index: 3;
 }
-
 .gauge-scale {
   position: relative;
   display: flex;
   justify-content: space-between;
-  font-size: 0.69rem;
+  font-size: 0.68rem;
   font-weight: 700;
   color: var(--text-muted);
-  margin-top: 5px;
-  height: 16px;
+  margin-top: 4px;
+  height: 14px;
 }
+.gauge-tick { position: absolute; transform: translateX(-50%); color: var(--navy); }
 
-.gauge-tick {
-  position: absolute;
-  transform: translateX(-50%);
-  color: var(--navy-dark);
-}
-
-/* Alerts */
-.alert-list {
+/* Top 3 Regimen Cards (Clean & Clickable) */
+.recs-head {
   display: flex;
-  flex-direction: column;
-  gap: 7px;
-  margin: 10px 0;
-}
-
-.alert-item {
-  display: flex;
-  gap: 8px;
-  padding: 9px 11px;
-  border-radius: var(--radius-sm);
-  font-size: 0.78rem;
-  line-height: 1.45;
-  background: var(--warn-bg);
-  border: 1px solid var(--warn-border);
-  color: #78350f;
-}
-
-.alert-item.alert-danger {
-  background: var(--danger-bg);
-  border-color: var(--danger-border);
-  color: var(--danger-text);
-}
-
-.alert-item.alert-info {
-  background: var(--info-bg);
-  border-color: var(--info-border);
-  color: var(--info-text);
-}
-
-/* Model Selector Cards */
-.model-selector-box {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.model-cards {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 9px;
-}
-
-.model-card {
-  text-align: left;
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
-  border: 1.5px solid var(--border-color);
-  background: var(--bg-subtle);
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  transition: all 0.15s;
-}
-
-.model-card strong {
-  font-size: 0.81rem;
-  color: var(--navy-dark);
-}
-
-.model-card span {
-  font-size: 0.71rem;
-  color: var(--text-muted);
-}
-
-.model-card.active {
-  background: var(--primary-soft);
-  border-color: var(--primary);
-  box-shadow: 0 0 0 2px rgba(15, 98, 254, 0.12);
-}
-
-.model-card.active strong {
-  color: var(--primary);
-}
-
-.model-desc-note {
-  font-size: 0.75rem;
-  color: var(--text-secondary);
-  background: var(--bg-subtle);
-  padding: 7px 11px;
-  border-radius: var(--radius-sm);
-  border-left: 3px solid var(--primary);
-}
-
-/* Editable Tables & Quick Generator */
-.section-divider {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--border-color);
-}
-
-.section-head-row {
-  display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 9px;
-}
-
-.helper-badge {
-  font-size: 0.7rem;
-  font-weight: 700;
-  background: #e0f2fe;
-  color: #0369a1;
-  padding: 2px 8px;
-  border-radius: 999px;
-}
-
-.inline-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.quick-gen-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-color);
-  padding: 9px 11px;
-  border-radius: var(--radius-md);
   margin-bottom: 10px;
 }
 
-.qg-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: var(--text-secondary);
+.recs-head h3 {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--navy);
 }
 
-.qg-item input {
-  width: 68px;
+.recs-head span {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.rec-cards-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.rec-card {
+  text-align: left;
+  border: 1.5px solid var(--border);
+  background: var(--subtle);
+  border-radius: 10px;
+  padding: 11px 12px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: all 0.14s;
+}
+
+.rec-card:hover {
+  border-color: #93c5fd;
+  background: #f8fbff;
+}
+
+.rec-card.selected {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.12);
+}
+
+.rec-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.rec-dose {
+  font-size: 0.96rem;
+  font-weight: 900;
+  color: var(--navy);
+  font-variant-numeric: tabular-nums;
+}
+
+.rec-meta {
+  font-size: 0.75rem;
+  color: var(--text-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.rec-meta strong { color: var(--text); }
+
+/* Simulation inline bar above chart */
+.chart-panel { padding: 14px 16px; }
+
+.sim-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.sim-bar-title {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.sim-inline-inputs {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-sub);
+}
+
+.sim-inline-inputs input[type="number"] {
+  width: 64px;
   padding: 4px 6px;
   border: 1px solid var(--border-strong);
-  border-radius: 5px;
-  font-size: 0.82rem;
+  border-radius: 6px;
+  font-size: 0.84rem;
   font-weight: 700;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-.editable-table-wrap {
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
+.sim-sep { color: var(--border-strong); margin: 0 2px; }
+
+.sim-result-line {
+  font-size: 0.78rem;
+  color: var(--text-sub);
+  margin-bottom: 8px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: var(--subtle);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Foldouts (Progressive Disclosure) */
+.fold-box {
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+
+.fold-box summary {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-sub);
+  cursor: pointer;
+  user-select: none;
+}
+
+.fold-box summary:hover { color: var(--primary); }
+
+.fold-body {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.fold-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+}
+
+.fold-panel summary {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-sub);
+  cursor: pointer;
+  user-select: none;
+}
+
+.fold-panel summary:hover { color: var(--primary); }
+
+.fold-panel-body {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.btn-link-full {
+  margin-top: 12px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #bfdbfe;
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-link-full:hover { background: #dbeafe; }
+
+/* Mini editable tables inside foldout */
+.mini-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.btn-mini {
+  border: 1px solid var(--border-strong);
+  background: #fff;
+  color: var(--text-sub);
+  font-size: 0.71rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.mini-table-wrap, .table-wrap {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   overflow-x: auto;
 }
 
-.edit-table, .data-table {
+.mini-table, .clean-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.82rem;
+  font-size: 0.78rem;
 }
 
-.edit-table th, .data-table th {
+.mini-table th, .clean-table th {
   text-align: left;
-  padding: 8px 10px;
-  background: var(--bg-subtle);
-  color: var(--text-secondary);
-  font-size: 0.73rem;
-  font-weight: 700;
-  border-bottom: 1.5px solid var(--border-color);
-  white-space: nowrap;
+  padding: 6px 8px;
+  background: var(--subtle);
+  color: var(--text-sub);
+  font-size: 0.71rem;
+  border-bottom: 1px solid var(--border);
 }
 
-.edit-table td, .data-table td {
-  padding: 7px 10px;
-  border-bottom: 1px solid var(--border-color);
+.mini-table td, .clean-table td {
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--border);
   font-variant-numeric: tabular-nums;
 }
 
-.edit-table tr:last-child td, .data-table tr:last-child td {
-  border-bottom: none;
-}
+.mini-table tr:last-child td, .clean-table tr:last-child td { border-bottom: none; }
 
-.edit-table input {
-  width: 100%;
-  min-width: 72px;
-  padding: 5px 8px;
+.mini-table input {
+  width: 68px;
+  padding: 4px 5px;
   border: 1px solid var(--border-strong);
-  border-radius: 5px;
-  font-size: 0.84rem;
+  border-radius: 4px;
+  font-size: 0.78rem;
   font-weight: 600;
 }
 
-.edit-table input:focus {
-  outline: none;
-  border-color: var(--primary);
-}
-
-.btn-del-row {
-  border: 1px solid #fecaca;
-  background: #fef2f2;
+.btn-del {
+  border: none;
+  background: #fee2e2;
   color: #dc2626;
-  width: 26px;
-  height: 26px;
-  border-radius: 6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
   font-weight: 700;
   cursor: pointer;
 }
 
-.btn-del-row:hover {
-  background: #dc2626;
-  color: #fff;
+.model-footnote {
+  font-size: 0.71rem;
+  color: var(--text-muted);
+  line-height: 1.45;
 }
 
-.table-footer-actions {
-  padding: 7px 10px;
-  background: #fafcff;
-  border-top: 1px solid var(--border-color);
+.radio-row {
+  display: flex;
+  gap: 12px;
+  font-size: 0.76rem;
+  color: var(--text-sub);
 }
 
-.data-table tr.rec-row-clickable {
-  cursor: pointer;
-  transition: background 0.12s;
-}
-
-.data-table tr.rec-row-clickable:hover {
-  background: #eff6ff;
-}
-
-.data-table tr.rec-row-selected {
-  background: #dbeafe;
-}
-
-/* Two-point input boxes */
-.two-point-inputs-grid {
+/* Formula steps inside foldout */
+.formula-list {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-top: 12px;
-}
-
-.point-box {
-  border-radius: var(--radius-md);
-  padding: 13px;
-  border: 1.5px solid var(--border-color);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.point-peak {
-  background: #fff7ed;
-  border-color: #fed7aa;
-}
-
-.point-trough {
-  background: #eff6ff;
-  border-color: #bfdbfe;
-}
-
-.point-box-title {
-  font-size: 0.82rem;
-  font-weight: 800;
-  color: var(--navy-dark);
-}
-
-.point-hint {
-  font-size: 0.72rem;
-  color: var(--text-secondary);
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.inline-radio {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  cursor: pointer;
-  font-weight: 600;
-}
-
-/* Formula steps box (Two-point transparency) */
-.formula-steps-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
   gap: 10px;
-  margin-top: 12px;
 }
 
-.formula-step {
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 11px 13px;
+.formula-card {
+  background: var(--subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 0.78rem;
 }
 
-.formula-step-num {
-  font-size: 0.72rem;
-  font-weight: 800;
-  color: var(--primary);
-  margin-bottom: 3px;
-}
-
-.formula-expr {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.77rem;
-  color: #334155;
-  background: #fff;
-  padding: 5px 8px;
-  border-radius: 5px;
-  border: 1px solid var(--border-color);
+.formula-card code {
+  display: block;
   margin: 4px 0;
+  padding: 4px 7px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 0.74rem;
+  color: #334155;
   overflow-x: auto;
 }
 
-.formula-res {
-  font-size: 0.86rem;
-  font-weight: 800;
-  color: var(--navy-dark);
-}
-
-/* Next Regimen Summary Bar */
-.next-summary-bar {
-  margin: 12px 0;
-  padding: 10px 13px;
-  border-radius: var(--radius-md);
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  font-size: 0.83rem;
-}
-
 /* Charts */
-.chart-wrapper {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.chart-head-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.chart-title {
-  font-size: 0.88rem;
-  font-weight: 800;
-  color: var(--navy-dark);
-}
-
-.chart-legend {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-}
-
-.legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.legend-line {
-  display: inline-block;
-  width: 18px;
-  height: 0;
-}
-
-.legend-dot {
-  display: inline-block;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #dc2626;
-}
-
-.chart-svg-stage {
-  position: relative;
-  width: 100%;
-}
-
-.tdm-svg-chart {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-
+.chart-wrapper { display: flex; flex-direction: column; gap: 6px; }
+.chart-head-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.chart-title { font-size: 0.8rem; font-weight: 700; color: var(--text-sub); }
+.chart-legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 0.72rem; color: var(--text-sub); font-weight: 600; }
+.legend-item { display: inline-flex; align-items: center; gap: 4px; }
+.legend-line { display: inline-block; width: 15px; height: 0; }
+.legend-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #dc2626; }
+.chart-svg-stage { position: relative; width: 100%; }
+.tdm-svg-chart { width: 100%; height: auto; display: block; }
 .chart-tooltip {
-  position: absolute;
-  pointer-events: none;
-  background: rgba(15, 23, 42, 0.93);
-  color: #f8fafc;
-  padding: 8px 11px;
-  border-radius: 8px;
-  font-size: 0.74rem;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
-  z-index: 10;
-  min-width: 155px;
+  position: absolute; pointer-events: none; background: rgba(15, 23, 42, 0.92); color: #fff;
+  padding: 7px 10px; border-radius: 7px; font-size: 0.73rem; z-index: 10; min-width: 145px;
 }
+.tt-time { margin-bottom: 3px; padding-bottom: 3px; border-bottom: 1px solid rgba(255,255,255,0.16); }
+.tt-row { display: flex; align-items: center; gap: 5px; margin-top: 2px; }
+.tt-swatch { width: 7px; height: 7px; border-radius: 2px; }
 
-.tt-time {
-  margin-bottom: 4px;
-  padding-bottom: 3px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+/* Modals */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(15, 23, 42, 0.52);
+  display: grid; place-items: center; padding: 18px; z-index: 1000;
 }
-
-.tt-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 2px;
+.modal-box {
+  background: #fff; width: 100%; max-width: 760px; max-height: 88vh;
+  border-radius: 14px; overflow: hidden; display: flex; flex-direction: column;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
 }
-
-.tt-swatch {
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  flex-shrink: 0;
+.modal-head {
+  padding: 14px 18px; border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
 }
+.modal-head h2 { margin: 0; font-size: 1rem; font-weight: 800; color: var(--navy); }
+.modal-close {
+  border: 1px solid var(--border); background: #fff; color: var(--text-sub);
+  width: 30px; height: 30px; border-radius: 7px; font-size: 1.1rem; cursor: pointer;
+}
+.modal-body { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
 
-/* Report Textarea & Guidelines */
+.report-toolbar {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.btn-primary {
+  border: none; background: var(--primary); color: #fff;
+  padding: 7px 14px; border-radius: var(--radius-sm); font-size: 0.8rem; font-weight: 700; cursor: pointer;
+}
 .report-textarea {
-  width: 100%;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Hiragino Kaku Gothic ProN", monospace;
-  font-size: 0.8rem;
-  line-height: 1.55;
-  padding: 12px 14px;
-  border: 1.5px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  background: var(--bg-subtle);
-  color: var(--text-primary);
-  resize: vertical;
+  width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.79rem;
+  line-height: 1.55; padding: 11px; border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm); background: var(--subtle);
 }
 
-.guide-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-  margin-top: 10px;
+.app-footer {
+  text-align: center;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  padding-top: 8px;
 }
 
-.guide-item {
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 12px 14px;
-}
-
-.guide-item h4 {
-  margin: 0 0 6px;
-  font-size: 0.85rem;
-  font-weight: 800;
-  color: var(--navy-dark);
-}
-
-.guide-item ul {
-  margin: 0;
-  padding-left: 18px;
-  font-size: 0.78rem;
-  color: var(--text-secondary);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-/* Toast */
 .toast {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  background: var(--navy-dark);
-  color: #fff;
-  padding: 10px 16px;
-  border-radius: 10px;
-  font-size: 0.82rem;
-  font-weight: 700;
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.3);
-  z-index: 2000;
+  position: fixed; bottom: 22px; right: 22px; background: var(--navy); color: #fff;
+  padding: 9px 15px; border-radius: 9px; font-size: 0.8rem; font-weight: 700;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28); z-index: 2000;
 }
 
 /* Responsive */
-@media (max-width: 1120px) {
-  .workspace {
-    grid-template-columns: 1fr;
-  }
-  .patient-panel {
-    position: static;
-  }
-  .mode-tabs {
-    grid-template-columns: repeat(2, 1fr);
-  }
+@media (max-width: 900px) {
+  .split-layout { grid-template-columns: 1fr; }
+  .rec-cards-3 { grid-template-columns: 1fr; }
+  .formula-list { grid-template-columns: 1fr; }
+  .ps-right-btns { margin-left: 0; }
 }
-
-@media (max-width: 720px) {
-  .form-grid-4, .form-grid-3, .kpi-grid, .model-cards, .two-point-inputs-grid, .formula-steps-grid, .guide-grid {
-    grid-template-columns: 1fr;
-  }
-  .segmented-control.three-col {
-    grid-template-columns: 1fr;
-  }
-  .mode-tabs {
-    grid-template-columns: 1fr;
-  }
+@media (max-width: 560px) {
+  .method-nav { grid-template-columns: 1fr; }
+  .hero-rec-box { width: 100%; text-align: left; }
 }
 
   </style>
   </head>
   <body>
+    <!-- Compact Header -->
     <header class="top-header">
       <div class="header-inner">
         <div class="brand-block">
           <div class="brand-icon" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 12h4l3-9 4 18 3-9h4"></path>
             </svg>
           </div>
           <div>
-            <h1>バンコマイシン TDM 解析ツール</h1>
-            <p class="header-sub">トラフ値ガイド ・ ベイジアン解析ソフト（2-comp / 1-comp） ・ 2点採血 一次速度論式</p>
+            <h1>バンコマイシン TDM</h1>
+            <p class="header-sub">目標 AUC24/MIC 400–600</p>
           </div>
         </div>
-        <div class="header-right">
-          <span class="ref-pill">抗菌薬TDM GL 2022 / ASHP 2020準拠</span>
-          <span class="target-pill">目標 AUC24/MIC: 400–600</span>
-          <button type="button" class="btn-header-copy" id="btnQuickCopyReport">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            カルテ記載コピー
-          </button>
+        <div class="header-actions">
+          <button type="button" class="btn-header-ghost" id="btnOpenCompare">3手法比較</button>
+          <button type="button" class="btn-header-primary" id="btnOpenReport">カルテ出力</button>
         </div>
       </div>
     </header>
 
-    <div class="disclaimer-bar">
-      <div class="disclaimer-inner">
-        <span class="disclaimer-icon" aria-hidden="true">⚠</span>
-        <span>本ツールは医療従事者向けの薬物動態解析・TDM支援ツールです。最終的な投与設計は臨床経過・腎機能推移・併用薬・施設のTDMプロトコルに基づき担当医および薬剤師の責任で判断してください。</span>
-      </div>
-    </div>
-
-    <main class="workspace">
-      <!-- LEFT SIDEBAR: Patient & Renal Parameters -->
-      <aside class="patient-panel" aria-label="患者基本パラメータ">
-        <div class="panel-header">
-          <div class="panel-title-row">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            <h2>患者パラメータ</h2>
+    <main class="app-shell">
+      <!-- STEP 1: Ultra-compact Single-Row Patient Strip -->
+      <section class="patient-strip" aria-label="患者情報">
+        <div class="patient-strip-main">
+          <div class="ps-field">
+            <label for="ptAge">年齢</label>
+            <div class="input-unit sm"><input id="ptAge" type="number" min="15" max="110" value="65" /><span>歳</span></div>
           </div>
-          <button type="button" class="btn-ghost-sm" id="btnResetAll">初期化</button>
-        </div>
-
-        <div class="presets-section">
-          <div class="field-hint">臨床症例プリセット</div>
-          <div class="preset-chips" id="presetChips">
-            <button type="button" class="preset-chip" data-preset="standard">標準成人 (65歳男)</button>
-            <button type="button" class="preset-chip" data-preset="elderly_ckd">高齢・腎低下</button>
-            <button type="button" class="preset-chip" data-preset="obese">肥満患者</button>
-            <button type="button" class="preset-chip" data-preset="arc">ICU過濾過 (ARC)</button>
-          </div>
-        </div>
-
-        <div class="input-grid">
-          <div class="field-row-2">
-            <div class="field-group">
-              <label for="ptAge">年齢</label>
-              <div class="input-with-unit">
-                <input id="ptAge" type="number" min="15" max="110" step="1" value="65" />
-                <span class="unit">歳</span>
-              </div>
-            </div>
-            <div class="field-group">
-              <label>性別</label>
-              <div class="segmented-control" id="sexControl">
-                <button type="button" data-val="M" class="active">男性</button>
-                <button type="button" data-val="F">女性</button>
-              </div>
+          <div class="ps-field">
+            <label>性別</label>
+            <div class="seg sm" id="sexControl">
+              <button type="button" data-val="M" class="active">男</button>
+              <button type="button" data-val="F">女</button>
             </div>
           </div>
+          <div class="ps-field">
+            <label for="ptWeight">体重</label>
+            <div class="input-unit sm"><input id="ptWeight" type="number" min="25" max="220" step="0.5" value="64" /><span>kg</span></div>
+          </div>
+          <div class="ps-field">
+            <label for="ptScr">SCr</label>
+            <div class="input-unit sm"><input id="ptScr" type="number" min="0.2" max="15" step="0.05" value="0.85" /><span>mg/dL</span></div>
+          </div>
 
-          <div class="field-row-2">
-            <div class="field-group">
+          <div class="ps-crcl" id="patientCrclSummary">
+            <span class="ps-crcl-label">CrCl</span>
+            <strong class="ps-crcl-val">—</strong>
+          </div>
+
+          <div class="ps-right-btns">
+            <select id="presetSelect" class="preset-select" aria-label="症例プリセット">
+              <option value="">症例サンプル...</option>
+              <option value="standard">標準成人 (65歳男)</option>
+              <option value="elderly_ckd">高齢・腎機能低下</option>
+              <option value="obese">肥満患者 (102kg)</option>
+              <option value="arc">過濾過 ARC</option>
+            </select>
+            <button type="button" class="btn-subtle" id="btnTogglePatientDetail" aria-expanded="false">
+              詳細・初期量 ▾
+            </button>
+          </div>
+        </div>
+
+        <!-- Collapsible Patient Details & Initial Empiric Dosing -->
+        <div class="patient-detail-drawer hidden" id="patientDetailDrawer">
+          <div class="drawer-grid">
+            <div class="ps-field">
               <label for="ptHeight">身長</label>
-              <div class="input-with-unit">
-                <input id="ptHeight" type="number" min="110" max="220" step="1" value="168" />
-                <span class="unit">cm</span>
-              </div>
+              <div class="input-unit sm"><input id="ptHeight" type="number" min="110" max="220" value="168" /><span>cm</span></div>
             </div>
-            <div class="field-group">
-              <label for="ptWeight">実体重 (TBW)</label>
-              <div class="input-with-unit">
-                <input id="ptWeight" type="number" min="25" max="220" step="0.5" value="64" />
-                <span class="unit">kg</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="field-row-2">
-            <div class="field-group">
-              <label for="ptScr">血清Cr (SCr)</label>
-              <div class="input-with-unit">
-                <input id="ptScr" type="number" min="0.2" max="15" step="0.05" value="0.85" />
-                <span class="unit">mg/dL</span>
-              </div>
-            </div>
-            <div class="field-group">
-              <label>透析状態</label>
-              <div class="segmented-control" id="dialysisControl">
-                <button type="button" data-val="none" class="active">非透析</button>
+            <div class="ps-field">
+              <label>透析</label>
+              <div class="seg sm" id="dialysisControl">
+                <button type="button" data-val="none" class="active">なし</button>
                 <button type="button" data-val="hd">HD</button>
               </div>
             </div>
-          </div>
-
-          <div class="field-group">
-            <label>CrCl計算体重（Cockcroft-Gault）</label>
-            <div class="segmented-control weight-control" id="weightBasisControl">
-              <button type="button" data-val="auto" class="active">自動</button>
-              <button type="button" data-val="tbw">TBW</button>
-              <button type="button" data-val="ibw">IBW</button>
-              <button type="button" data-val="adjbw">AdjBW</button>
+            <div class="ps-field">
+              <label>CrCl体重</label>
+              <div class="seg sm four" id="weightBasisControl">
+                <button type="button" data-val="auto" class="active">自動</button>
+                <button type="button" data-val="tbw">実体重</button>
+                <button type="button" data-val="ibw">IBW</button>
+                <button type="button" data-val="adjbw">AdjBW</button>
+              </div>
             </div>
-          </div>
-
-          <label class="checkbox-inline">
-            <input type="checkbox" id="ptScrFloor" />
-            <span>SCr &lt; 0.6 を 0.6 mg/dL へ丸め補正（高齢・低筋肉量）</span>
-          </label>
-        </div>
-
-        <!-- Live Renal & Anthropometric Metrics Card -->
-        <div class="metrics-card" id="patientMetricsCard"></div>
-
-        <!-- Target PK/PD Settings -->
-        <div class="sub-box">
-          <div class="sub-box-title">目標 PK/PD 設定</div>
-          <div class="field-row-2">
-            <div class="field-group">
+            <div class="ps-field">
               <label for="targetMic">MIC</label>
-              <div class="input-with-unit">
-                <input id="targetMic" type="number" min="0.25" max="4" step="0.25" value="1.0" />
-                <span class="unit">µg/mL</span>
-              </div>
+              <div class="input-unit sm"><input id="targetMic" type="number" min="0.25" max="4" step="0.25" value="1.0" /><span>µg/mL</span></div>
             </div>
-            <div class="field-group">
-              <label for="targetAucCenter">目標AUC/MIC中心</label>
-              <div class="input-with-unit">
-                <input id="targetAucCenter" type="number" min="400" max="600" step="25" value="475" />
-                <span class="unit">目標</span>
-              </div>
+            <div class="ps-field">
+              <label for="targetAucCenter">目標AUC中心</label>
+              <div class="input-unit sm"><input id="targetAucCenter" type="number" min="400" max="600" step="25" value="475" /><span>目安</span></div>
             </div>
+          </div>
+
+          <div class="drawer-bottom-row">
+            <label class="check-simple">
+              <input type="checkbox" id="ptScrFloor" />
+              <span>高齢・低筋肉量で SCr &lt; 0.6 を 0.6 へ丸め補正</span>
+            </label>
+            <div id="patientExtraStats" class="extra-stats"></div>
           </div>
           <div id="micAlertBox"></div>
-        </div>
-
-        <!-- Empiric Initial Dosing Quick Card -->
-        <div class="empiric-card" id="empiricCard"></div>
-      </aside>
-
-      <!-- RIGHT MAIN PANE: 4 Mode Tabs -->
-      <section class="main-pane">
-        <nav class="mode-tabs" role="tablist" aria-label="TDM解析手法切替">
-          <button type="button" class="mode-tab active" data-tab="trough" role="tab" aria-selected="true">
-            <span class="tab-num">1</span>
-            <span class="tab-text">
-              <strong>トラフ値ガイド法</strong>
-              <small>トラフ評価・比例調整・休薬時間</small>
-            </span>
-          </button>
-          <button type="button" class="mode-tab" data-tab="bayesian" role="tab" aria-selected="false">
-            <span class="tab-num">2</span>
-            <span class="tab-text">
-              <strong>ベイジアン解析ソフト</strong>
-              <small>MAP推定・2-comp/1-comp・AUC24</small>
-            </span>
-          </button>
-          <button type="button" class="mode-tab" data-tab="twopoint" role="tab" aria-selected="false">
-            <span class="tab-num">3</span>
-            <span class="tab-text">
-              <strong>2点採血・一次速度論式</strong>
-              <small>Sawchuk-Zaske・対数台形AUC</small>
-            </span>
-          </button>
-          <button type="button" class="mode-tab" data-tab="compare" role="tab" aria-selected="false">
-            <span class="tab-num">4</span>
-            <span class="tab-text">
-              <strong>比較・カルテ記載</strong>
-              <small>3手法比較・SOAP出力・GL要点</small>
-            </span>
-          </button>
-        </nav>
-
-        <!-- ==================== TAB 1: TROUGH-GUIDED ==================== -->
-        <div class="tab-panel" id="panel-trough">
-          <div class="card">
-            <div class="card-head">
-              <div>
-                <h2>① トラフ値ガイド法（Trough-Guided TDM）</h2>
-                <p class="card-desc">実測トラフ値から治療域判定・AKIリスク評価・線形比例式による投与量調整・高値時の休薬待機時間（Hold Time）を算出します。</p>
-              </div>
-              <button type="button" class="btn-outline-primary" id="btnTroughToBayes">
-                このトラフ値でベイジアン解析へ →
-              </button>
-            </div>
-
-            <div class="form-grid-4">
-              <div class="field-group">
-                <label for="trDose">現在の1回投与量</label>
-                <div class="input-with-unit">
-                  <input id="trDose" type="number" min="250" max="3000" step="250" value="1000" />
-                  <span class="unit">mg</span>
-                </div>
-              </div>
-              <div class="field-group">
-                <label for="trTau">投与間隔 (τ)</label>
-                <div class="input-with-unit">
-                  <input id="trTau" type="number" min="6" max="72" step="1" value="12" />
-                  <span class="unit">時間</span>
-                </div>
-              </div>
-              <div class="field-group">
-                <label for="trDur">点滴時間 (Tinf)</label>
-                <div class="input-with-unit">
-                  <input id="trDur" type="number" min="0.5" max="4" step="0.5" value="1" />
-                  <span class="unit">時間</span>
-                </div>
-              </div>
-              <div class="field-group">
-                <label for="trMeasured">実測トラフ値</label>
-                <div class="input-with-unit highlight-input">
-                  <input id="trMeasured" type="number" min="0.5" max="100" step="0.1" value="13.2" />
-                  <span class="unit">µg/mL</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="form-row-flex">
-              <div class="field-group" style="max-width: 190px;">
-                <label for="trTarget">調整後の目標トラフ値</label>
-                <div class="input-with-unit">
-                  <input id="trTarget" type="number" min="8" max="20" step="0.5" value="12.5" />
-                  <span class="unit">µg/mL</span>
-                </div>
-              </div>
-              <div class="toggles-wrap">
-                <label class="checkbox-pill">
-                  <input type="checkbox" id="trSteadyState" checked />
-                  <span>定常状態（概ね4回目投与直前以降）</span>
-                </label>
-                <label class="checkbox-pill">
-                  <input type="checkbox" id="trSevere" />
-                  <span>重症MRSA感染症（菌血症・IE・骨髄炎・髄膜炎・HAP等）</span>
-                </label>
-                <label class="checkbox-pill">
-                  <input type="checkbox" id="trNephro" />
-                  <span>腎毒性併用薬あり（TAZ/PIPC・AG・ループ利尿薬等）</span>
-                </label>
-              </div>
-            </div>
-          </div>
-
-          <div id="troughResultArea"></div>
-          <div class="card">
-            <div id="troughChartContainer"></div>
-          </div>
-        </div>
-
-        <!-- ==================== TAB 2: BAYESIAN SOFTWARE ==================== -->
-        <div class="tab-panel hidden" id="panel-bayesian">
-          <div class="card">
-            <div class="card-head">
-              <div>
-                <h2>② ベイジアン解析ソフト（MAP Bayesian Forecasting）</h2>
-                <p class="card-desc">母集団薬物動態（PPK）と実測血中濃度（1点または2点以上・非定常状態も対応）からMAP推定により個別化PKパラメータと正確なAUC24を算出します。</p>
-              </div>
-            </div>
-
-            <div class="model-selector-box">
-              <label class="field-hint">母集団薬物動態（PPK）モデル選択</label>
-              <div class="model-cards" id="bayesModelCards">
-                <button type="button" class="model-card active" data-model="yasuhara">
-                  <strong>Yasuhara 1998（日本人標準）</strong>
-                  <span>2-comp / PAT・VCM-TDM準拠</span>
-                </button>
-                <button type="button" class="model-card" data-model="goti">
-                  <strong>Goti 2018（国際標準・肥満/ARC）</strong>
-                  <span>2-comp / ASHP 2020・高体重/ARC対応</span>
-                </button>
-                <button type="button" class="model-card" data-model="matzke">
-                  <strong>Matzke 1984（1-comp参照）</strong>
-                  <span>1-comp / 一次速度論との比較用</span>
-                </button>
-              </div>
-              <div class="model-desc-note" id="bayesModelNote"></div>
-            </div>
-
-            <!-- Quick Dose Schedule Generator -->
-            <div class="section-divider">
-              <div class="section-head-row">
-                <h3>投与履歴（Dosing History）</h3>
-                <span class="helper-badge">初回負荷投与・不規則投与・休薬も自由編集可</span>
-              </div>
-              <div class="quick-gen-bar">
-                <div class="qg-item">
-                  <label>初回負荷量</label>
-                  <input id="bgLoad" type="number" min="0" max="3000" step="250" value="1500" />
-                  <span>mg</span>
-                </div>
-                <div class="qg-item">
-                  <label>維持量</label>
-                  <input id="bgDose" type="number" min="250" max="2500" step="250" value="1000" />
-                  <span>mg</span>
-                </div>
-                <div class="qg-item">
-                  <label>間隔 τ</label>
-                  <input id="bgTau" type="number" min="6" max="72" step="1" value="12" />
-                  <span>h</span>
-                </div>
-                <div class="qg-item">
-                  <label>点滴</label>
-                  <input id="bgDur" type="number" min="0.5" max="4" step="0.5" value="1" />
-                  <span>h</span>
-                </div>
-                <div class="qg-item">
-                  <label>回数</label>
-                  <input id="bgCount" type="number" min="1" max="15" step="1" value="4" />
-                  <span>回</span>
-                </div>
-                <button type="button" class="btn-primary-sm" id="btnGenDoses">投与歴を生成</button>
-              </div>
-
-              <div class="editable-table-wrap">
-                <table class="edit-table">
-                  <thead>
-                    <tr>
-                      <th style="width:46px">#</th>
-                      <th>投与開始時刻 (h)</th>
-                      <th>投与量 (mg)</th>
-                      <th>点滴時間 (h)</th>
-                      <th style="width:52px">削除</th>
-                    </tr>
-                  </thead>
-                  <tbody id="bayesDoseTbody"></tbody>
-                </table>
-                <div class="table-footer-actions">
-                  <button type="button" class="btn-ghost-sm" id="btnAddDoseRow">＋ 投与を追加</button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Measured Concentrations Table -->
-            <div class="section-divider">
-              <div class="section-head-row">
-                <h3>実測血中濃度（Observations）</h3>
-                <div class="inline-actions">
-                  <button type="button" class="btn-ghost-sm" id="btnPreset1Pt">1点（トラフのみ）例</button>
-                  <button type="button" class="btn-ghost-sm" id="btnPreset2Pt">2点（トラフ＋ピーク）例</button>
-                </div>
-              </div>
-              <div class="editable-table-wrap">
-                <table class="edit-table">
-                  <thead>
-                    <tr>
-                      <th style="width:46px">#</th>
-                      <th>ラベル</th>
-                      <th>採血時刻 (開始から h)</th>
-                      <th>実測濃度 (µg/mL)</th>
-                      <th style="width:52px">削除</th>
-                    </tr>
-                  </thead>
-                  <tbody id="bayesObsTbody"></tbody>
-                </table>
-                <div class="table-footer-actions">
-                  <button type="button" class="btn-ghost-sm" id="btnAddObsRow">＋ 採血点を追加</button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div id="bayesResultArea"></div>
-
-          <!-- Next Regimen Simulator Card -->
-          <div class="card">
-            <div class="card-head">
-              <div>
-                <h3>次回投与レジメン シミュレーション（個別化パラメータ適用）</h3>
-                <p class="card-desc">下の推奨候補をクリックするか任意のレジメンを入力すると、グラフ上に変更後の血中濃度推移をリアルタイム反映します。</p>
-              </div>
-            </div>
-            <div class="form-grid-4">
-              <div class="field-group">
-                <label for="simNextDose">次回 1回投与量</label>
-                <div class="input-with-unit">
-                  <input id="simNextDose" type="number" min="250" max="2500" step="250" value="1000" />
-                  <span class="unit">mg</span>
-                </div>
-              </div>
-              <div class="field-group">
-                <label for="simNextTau">次回 投与間隔 (τ)</label>
-                <div class="input-with-unit">
-                  <input id="simNextTau" type="number" min="6" max="72" step="1" value="12" />
-                  <span class="unit">時間</span>
-                </div>
-              </div>
-              <div class="field-group">
-                <label for="simNextDur">次回 点滴時間</label>
-                <div class="input-with-unit">
-                  <input id="simNextDur" type="number" min="0.5" max="4" step="0.5" value="1" />
-                  <span class="unit">時間</span>
-                </div>
-              </div>
-              <div class="field-group">
-                <label for="simHoldExtra">追加休薬 (Hold延長)</label>
-                <div class="input-with-unit">
-                  <input id="simHoldExtra" type="number" min="0" max="72" step="2" value="0" />
-                  <span class="unit">時間</span>
-                </div>
-              </div>
-            </div>
-            <div id="bayesNextSummary" class="next-summary-bar"></div>
-            <div id="bayesChartContainer"></div>
-          </div>
-
-          <div class="card" id="bayesRecsCard"></div>
-        </div>
-
-        <!-- ==================== TAB 3: TWO-POINT FIRST-ORDER ==================== -->
-        <div class="tab-panel hidden" id="panel-twopoint">
-          <div class="card">
-            <div class="card-head">
-              <div>
-                <h2>③ 2点採血 ＆ 一次速度論式（Sawchuk-Zaske / 対数台形AUC）</h2>
-                <p class="card-desc">母集団仮定に依存せず、実測ピーク（C1）とトラフ（C2）の2点から患者固有の ke・t1/2・Vd・CL・AUC24 を一次速度論式で直接算出します。</p>
-              </div>
-              <button type="button" class="btn-outline-primary" id="btnTwoPointToBayes">
-                この2点データでベイジアン解析へ →
-              </button>
-            </div>
-
-            <div class="field-group" style="margin-bottom: 14px;">
-              <label>採血パターン / 定常状態設定</label>
-              <div class="segmented-control three-col" id="tpModeControl">
-                <button type="button" data-val="ss_same" class="active">定常状態（同一間隔：ピーク→トラフ）</button>
-                <button type="button" data-val="ss_pre_trough">定常状態（投与前トラフ→投与→ピーク）</button>
-                <button type="button" data-val="non_ss">非定常 / 初回投与後（C0→ピーク→トラフ）</button>
-              </div>
-            </div>
-
-            <div class="form-grid-4">
-              <div class="field-group">
-                <label for="tpDose">1回投与量 (D)</label>
-                <div class="input-with-unit">
-                  <input id="tpDose" type="number" min="250" max="3000" step="250" value="1000" />
-                  <span class="unit">mg</span>
-                </div>
-              </div>
-              <div class="field-group">
-                <label for="tpTau">投与間隔 (τ)</label>
-                <div class="input-with-unit">
-                  <input id="tpTau" type="number" min="6" max="72" step="1" value="12" />
-                  <span class="unit">時間</span>
-                </div>
-              </div>
-              <div class="field-group">
-                <label for="tpDur">点滴時間 (Tinf)</label>
-                <div class="input-with-unit">
-                  <input id="tpDur" type="number" min="0.5" max="4" step="0.5" value="1" />
-                  <span class="unit">時間</span>
-                </div>
-              </div>
-              <div class="field-group" id="tpCpreGroup" style="display:none">
-                <label for="tpCpre">投与前濃度 (C0)</label>
-                <div class="input-with-unit">
-                  <input id="tpCpre" type="number" min="0" max="60" step="0.1" value="0" />
-                  <span class="unit">µg/mL</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="two-point-inputs-grid">
-              <div class="point-box point-peak">
-                <div class="point-box-title">採血点 1：ピーク側濃度（C1）</div>
-                <div class="field-row-2">
-                  <div class="field-group">
-                    <label for="tpC1">実測ピーク値 (C1)</label>
-                    <div class="input-with-unit highlight-input">
-                      <input id="tpC1" type="number" min="1" max="120" step="0.1" value="28.5" />
-                      <span class="unit">µg/mL</span>
-                    </div>
-                  </div>
-                  <div class="field-group">
-                    <label for="tpT1Post">点滴終了後からの時間</label>
-                    <div class="input-with-unit">
-                      <input id="tpT1Post" type="number" min="0" max="12" step="0.25" value="2.0" />
-                      <span class="unit">時間後</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="point-hint">※分布相を避けるため<strong>点滴終了後 1〜2時間後</strong>の採血を推奨</div>
-              </div>
-
-              <div class="point-box point-trough">
-                <div class="point-box-title" id="tpPoint2Title">採血点 2：トラフ側濃度（C2）</div>
-                <div class="field-row-2">
-                  <div class="field-group">
-                    <label for="tpC2">実測トラフ値 (C2)</label>
-                    <div class="input-with-unit highlight-input">
-                      <input id="tpC2" type="number" min="0.5" max="80" step="0.1" value="13.2" />
-                      <span class="unit">µg/mL</span>
-                    </div>
-                  </div>
-                  <div class="field-group">
-                    <label for="tpT2Val" id="tpT2Label">次回投与前の時間</label>
-                    <div class="input-with-unit">
-                      <input id="tpT2Val" type="number" min="0" max="72" step="0.25" value="0.5" />
-                      <span class="unit" id="tpT2Unit">時間前</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="point-hint" id="tpPoint2Hint">
-                  <label class="inline-radio"><input type="radio" name="tpT2Type" value="before_next" checked /> 次回投与〇時間前</label>
-                  <label class="inline-radio"><input type="radio" name="tpT2Type" value="after_start" /> 点滴開始〇時間後</label>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div id="twoPointResultArea"></div>
-
-          <div class="card">
-            <div class="card-head">
-              <div>
-                <h3>一次速度論パラメータを用いた新レジメン比較・濃度推移グラフ</h3>
-                <p class="card-desc">算出された患者固有の ke・Vd・CL を用いて、現行レジメンと変更後候補の定常状態推移を比較します。</p>
-              </div>
-            </div>
-            <div class="form-grid-3">
-              <div class="field-group">
-                <label for="tpNewDose">比較シミュレーション 1回量</label>
-                <div class="input-with-unit">
-                  <input id="tpNewDose" type="number" min="250" max="2500" step="250" value="1000" />
-                  <span class="unit">mg</span>
-                </div>
-              </div>
-              <div class="field-group">
-                <label for="tpNewTau">比較シミュレーション 間隔 (τ)</label>
-                <div class="input-with-unit">
-                  <input id="tpNewTau" type="number" min="6" max="72" step="1" value="12" />
-                  <span class="unit">時間</span>
-                </div>
-              </div>
-              <div class="field-group">
-                <label for="tpNewDur">点滴時間</label>
-                <div class="input-with-unit">
-                  <input id="tpNewDur" type="number" min="0.5" max="4" step="0.5" value="1" />
-                  <span class="unit">時間</span>
-                </div>
-              </div>
-            </div>
-            <div id="tpNewSummary" class="next-summary-bar"></div>
-            <div id="twoPointChartContainer"></div>
-          </div>
-
-          <div class="card" id="twoPointRecsCard"></div>
-        </div>
-
-        <!-- ==================== TAB 4: COMPARE & EMR REPORT ==================== -->
-        <div class="tab-panel hidden" id="panel-compare">
-          <div class="card">
-            <div class="card-head">
-              <div>
-                <h2>④ 3手法 総合比較（トラフ法 vs ベイジアン法 vs 2点採血一次速度論式）</h2>
-                <p class="card-desc">現在入力されている3手法の解析結果を横並びで比較し、推定値の整合性と臨床判断を確認できます。</p>
-              </div>
-            </div>
-            <div id="compareTableContainer"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-head">
-              <div>
-                <h3>電子カルテ / TDM解析コメント出力</h3>
-                <p class="card-desc">患者パラメータ・採用したTDM手法の算出結果・推奨レジメンを整形し、ワンクリックでコピーできます。</p>
-              </div>
-              <div class="inline-actions">
-                <div class="segmented-control" id="reportFormatControl" style="width:240px;">
-                  <button type="button" data-val="soap" class="active">SOAP形式</button>
-                  <button type="button" data-val="tdm">TDM報告書</button>
-                </div>
-                <button type="button" class="btn-primary-sm" id="btnCopyReport">テキストをコピー</button>
-              </div>
-            </div>
-            <textarea id="reportTextarea" class="report-textarea" rows="16" readonly></textarea>
-          </div>
-
-          <div class="card">
-            <h3>抗菌薬TDM臨床実践ガイドライン2022 実践ポイント（VCM）</h3>
-            <div class="guide-grid">
-              <div class="guide-item">
-                <h4>1. 目標 PK/PD パラメータ</h4>
-                <ul>
-                  <li><strong>目標 AUC24/MIC = 400–600</strong>（MIC = 1 µg/mL 想定時は AUC24 400–600 µg·h/mL）。</li>
-                  <li>AUC24 ≥ 400 で臨床効果確保、AUC24 ≤ 600 で急性腎障害（AKI）リスク低減。</li>
-                  <li>従来の重症例トラフ 15–20 µg/mL 単独管理は AUC > 600 超過とAKI増加を招くため、AUCベース評価が強く推奨される。</li>
-                </ul>
-              </div>
-              <div class="guide-item">
-                <h4>2. 3手法の使い分け</h4>
-                <ul>
-                  <li><strong>トラフ値ガイド法</strong>：迅速なスクリーニングや非重症・腎機能安定例の経過確認（10–15 µg/mL目安）。高値時の休薬判断。</li>
-                  <li><strong>ベイジアン解析（推奨）</strong>：初回〜早期（非定常状態）でも1点または2点採血から高精度にAUC24を予測可能。</li>
-                  <li><strong>2点採血・一次速度論式</strong>：母集団モデルが当てはまりにくい特殊例（高度肥満・熱傷・ICU・腎機能急変・q24h投与など）で患者固有の ke・Vd・AUC を直接算出。</li>
-                </ul>
-              </div>
-              <div class="guide-item">
-                <h4>3. 2点採血を強く推奨する症例</h4>
-                <ul>
-                  <li>重症MRSA感染症（菌血症・感染性心内膜炎・骨髄炎・髄膜炎・HAP/VAP）</li>
-                  <li>腎機能低下例・腎機能変動例（AKI・ARC）</li>
-                  <li>腎毒性薬併用（<strong>TAZ/PIPC</strong>、アミノグリコシド、ループ利尿薬、造影剤など）</li>
-                  <li><strong>q24h 投与例</strong>（トラフ1点のみではベイジアン法でもAUC予測精度が低下）</li>
-                </ul>
-              </div>
-              <div class="guide-item">
-                <h4>4. 採血・点滴の実務ピットフォール</h4>
-                <ul>
-                  <li><strong>ピーク採血</strong>：点滴終了直後は分布相（α相）で高値となるため、<strong>点滴終了後 1〜2時間後</strong>に採血する。</li>
-                  <li><strong>トラフ採血</strong>：次回投与直前（30分前以内）。ラインからの逆血採血（コンタミ）に厳重注意。</li>
-                  <li><strong>点滴速度</strong>：Red man症候群防止のため <strong>10–15 mg/min以下</strong>（1gあたり60分以上、1.5gは90分以上、2gは120分以上）。</li>
-                  <li><strong>MIC ≥ 2 µg/mL</strong>：AUC/MIC ≥ 400達成にAUC ≥ 800が必要となりAKI必発のため、DAP・LZD・TEIC等への変更を検討。</li>
-                </ul>
-              </div>
-            </div>
-          </div>
+          <div id="empiricBanner" class="empiric-strip"></div>
         </div>
       </section>
+
+      <!-- STEP 2: Clean 3-Method Tab Switcher -->
+      <nav class="method-nav" role="tablist" aria-label="解析手法">
+        <button type="button" class="method-tab active" data-tab="trough" role="tab" aria-selected="true">
+          ① トラフ値
+        </button>
+        <button type="button" class="method-tab" data-tab="bayesian" role="tab" aria-selected="false">
+          ② ベイジアン解析
+        </button>
+        <button type="button" class="method-tab" data-tab="twopoint" role="tab" aria-selected="false">
+          ③ 2点採血（一次速度論）
+        </button>
+      </nav>
+
+      <!-- ==================== TAB 1: TROUGH ==================== -->
+      <div class="tab-view" id="view-trough">
+        <div class="split-layout">
+          <!-- Left: Simple Inputs -->
+          <div class="input-col">
+            <div class="panel">
+              <h2 class="panel-title">現行投与と実測トラフ</h2>
+              <div class="stack-fields">
+                <div class="field-2col">
+                  <div class="field">
+                    <label for="trDose">1回投与量</label>
+                    <div class="input-unit"><input id="trDose" type="number" min="250" max="3000" step="250" value="1000" /><span>mg</span></div>
+                  </div>
+                  <div class="field">
+                    <label for="trTau">投与間隔</label>
+                    <div class="input-unit"><input id="trTau" type="number" min="6" max="72" step="1" value="12" /><span>時間</span></div>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="trMeasured">実測トラフ値</label>
+                  <div class="input-unit accent"><input id="trMeasured" type="number" min="0.5" max="100" step="0.1" value="13.2" /><span>µg/mL</span></div>
+                </div>
+
+                <div class="field">
+                  <label for="trTarget">目標トラフ値（調整の目安）</label>
+                  <div class="input-unit"><input id="trTarget" type="number" min="8" max="20" step="0.5" value="12.5" /><span>µg/mL</span></div>
+                </div>
+              </div>
+
+              <details class="fold-box">
+                <summary>詳細オプション（点滴時間・重症/併用薬）</summary>
+                <div class="fold-body">
+                  <div class="field">
+                    <label for="trDur">点滴時間</label>
+                    <div class="input-unit"><input id="trDur" type="number" min="0.5" max="4" step="0.5" value="1" /><span>時間</span></div>
+                  </div>
+                  <label class="check-simple"><input type="checkbox" id="trSteadyState" checked /><span>定常状態（概ね4回目投与前以降）</span></label>
+                  <label class="check-simple"><input type="checkbox" id="trSevere" /><span>重症MRSA感染症（菌血症・IE等）</span></label>
+                  <label class="check-simple"><input type="checkbox" id="trNephro" /><span>腎毒性併用薬あり（TAZ/PIPC等）</span></label>
+                </div>
+              </details>
+
+              <button type="button" class="btn-link-full" id="btnTroughToBayes">
+                このトラフ値でベイジアン解析を行う →
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Answer First -->
+          <div class="result-col">
+            <div id="troughHero"></div>
+            <div class="panel" id="troughRecsPanel"></div>
+            <div class="panel chart-panel">
+              <div id="troughChartContainer"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 2: BAYESIAN ==================== -->
+      <div class="tab-view hidden" id="view-bayesian">
+        <div class="split-layout">
+          <!-- Left: Simple Inputs -->
+          <div class="input-col">
+            <div class="panel">
+              <h2 class="panel-title">投与条件と採血値</h2>
+
+              <div class="field" style="margin-bottom: 12px;">
+                <label>母集団PKモデル</label>
+                <div class="seg three" id="bayesModelSeg">
+                  <button type="button" data-val="yasuhara" class="active">Yasuhara<small>日本人</small></button>
+                  <button type="button" data-val="goti">Goti<small>肥満/ARC</small></button>
+                  <button type="button" data-val="matzke">Matzke<small>1-comp</small></button>
+                </div>
+              </div>
+
+              <div class="sub-section-label">① これまでの投与</div>
+              <div class="field-2col">
+                <div class="field">
+                  <label for="bgDose">維持 1回量</label>
+                  <div class="input-unit"><input id="bgDose" type="number" min="250" max="2500" step="250" value="1000" /><span>mg</span></div>
+                </div>
+                <div class="field">
+                  <label for="bgTau">投与間隔</label>
+                  <div class="input-unit"><input id="bgTau" type="number" min="6" max="72" step="1" value="12" /><span>時間</span></div>
+                </div>
+              </div>
+              <div class="field-2col" style="margin-top: 8px;">
+                <div class="field">
+                  <label for="bgLoad">初回負荷量 <small>(0でなし)</small></label>
+                  <div class="input-unit"><input id="bgLoad" type="number" min="0" max="3000" step="250" value="1500" /><span>mg</span></div>
+                </div>
+                <div class="field">
+                  <label for="bgCount">投与回数</label>
+                  <div class="input-unit"><input id="bgCount" type="number" min="1" max="15" step="1" value="4" /><span>回</span></div>
+                </div>
+              </div>
+
+              <div class="sub-section-label" style="margin-top: 14px;">② 実測血中濃度</div>
+              <div class="seg" id="bayesSampleModeSeg" style="margin-bottom: 10px;">
+                <button type="button" data-val="1pt">1点（トラフのみ）</button>
+                <button type="button" data-val="2pt" class="active">2点（トラフ＋ピーク）</button>
+              </div>
+
+              <div class="stack-fields">
+                <div class="field">
+                  <label for="bQuickTrough">トラフ値（最終投与の直前）</label>
+                  <div class="input-unit accent"><input id="bQuickTrough" type="number" min="0.5" max="100" step="0.1" value="13.2" /><span>µg/mL</span></div>
+                </div>
+                <div class="field" id="bQuickPeakWrap">
+                  <label for="bQuickPeak">ピーク値（最終投与の終了2時間後）</label>
+                  <div class="input-unit accent"><input id="bQuickPeak" type="number" min="1" max="120" step="0.1" value="27.8" /><span>µg/mL</span></div>
+                </div>
+              </div>
+
+              <!-- Advanced Dosing / Custom Timestamps Folded Away -->
+              <details class="fold-box" id="bayesAdvancedFold">
+                <summary>詳細な投与歴・採血時刻を個別編集</summary>
+                <div class="fold-body">
+                  <div class="field">
+                    <label for="bgDur">点滴時間（一括生成用）</label>
+                    <div class="input-unit"><input id="bgDur" type="number" min="0.5" max="4" step="0.5" value="1" /><span>時間</span></div>
+                  </div>
+                  <div class="mini-head">
+                    <span>投与履歴</span>
+                    <button type="button" class="btn-mini" id="btnAddDoseRow">＋追加</button>
+                  </div>
+                  <div class="mini-table-wrap">
+                    <table class="mini-table">
+                      <thead><tr><th>開始(h)</th><th>量(mg)</th><th>点滴(h)</th><th></th></tr></thead>
+                      <tbody id="bayesDoseTbody"></tbody>
+                    </table>
+                  </div>
+
+                  <div class="mini-head" style="margin-top: 10px;">
+                    <span>採血データ</span>
+                    <button type="button" class="btn-mini" id="btnAddObsRow">＋追加</button>
+                  </div>
+                  <div class="mini-table-wrap">
+                    <table class="mini-table">
+                      <thead><tr><th>時刻(h)</th><th>濃度</th><th></th></tr></thead>
+                      <tbody id="bayesObsTbody"></tbody>
+                    </table>
+                  </div>
+                  <div class="model-footnote" id="bayesModelNote"></div>
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <!-- Right: Answer First -->
+          <div class="result-col">
+            <div id="bayesHero"></div>
+            <div class="panel" id="bayesRecsPanel"></div>
+            <div class="panel chart-panel">
+              <div class="sim-bar">
+                <span class="sim-bar-title">変更後シミュレーション</span>
+                <div class="sim-inline-inputs">
+                  <input id="simNextDose" type="number" min="250" max="2500" step="250" value="1000" aria-label="次回投与量" /><span>mg</span>
+                  <span>q</span><input id="simNextTau" type="number" min="6" max="72" step="1" value="12" aria-label="次回間隔" /><span>h</span>
+                  <span class="sim-sep">｜</span>
+                  <span>休薬+</span><input id="simHoldExtra" type="number" min="0" max="72" step="2" value="0" aria-label="追加休薬" /><span>h</span>
+                  <input id="simNextDur" type="hidden" value="1" />
+                </div>
+              </div>
+              <div id="bayesNextSummary" class="sim-result-line"></div>
+              <div id="bayesChartContainer"></div>
+            </div>
+            <details class="fold-panel" id="bayesDetailsPanel">
+              <summary>詳細PKパラメータ・適合度（CL / Vss / t1/2 / 残差）を見る</summary>
+              <div class="fold-panel-body" id="bayesDetailBody"></div>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 3: TWO-POINT FIRST-ORDER ==================== -->
+      <div class="tab-view hidden" id="view-twopoint">
+        <div class="split-layout">
+          <!-- Left: Simple Inputs -->
+          <div class="input-col">
+            <div class="panel">
+              <h2 class="panel-title">現行投与と2点採血</h2>
+
+              <div class="sub-section-label">① 投与条件</div>
+              <div class="field-3col">
+                <div class="field">
+                  <label for="tpDose">1回量</label>
+                  <div class="input-unit"><input id="tpDose" type="number" min="250" max="3000" step="250" value="1000" /><span>mg</span></div>
+                </div>
+                <div class="field">
+                  <label for="tpTau">間隔</label>
+                  <div class="input-unit"><input id="tpTau" type="number" min="6" max="72" step="1" value="12" /><span>h</span></div>
+                </div>
+                <div class="field">
+                  <label for="tpDur">点滴</label>
+                  <div class="input-unit"><input id="tpDur" type="number" min="0.5" max="4" step="0.5" value="1" /><span>h</span></div>
+                </div>
+              </div>
+
+              <div class="sub-section-label" style="margin-top: 14px;">② ピーク側採血（C1）</div>
+              <div class="field-2col">
+                <div class="field">
+                  <label for="tpC1">実測ピーク</label>
+                  <div class="input-unit accent"><input id="tpC1" type="number" min="1" max="120" step="0.1" value="27.8" /><span>µg/mL</span></div>
+                </div>
+                <div class="field">
+                  <label for="tpT1Post">点滴終了後</label>
+                  <div class="input-unit"><input id="tpT1Post" type="number" min="0" max="12" step="0.25" value="2.0" /><span>時間後</span></div>
+                </div>
+              </div>
+              <div class="field-tip">※分布相を避けるため点滴終了 1〜2時間後を推奨</div>
+
+              <div class="sub-section-label" style="margin-top: 12px;" id="tpPoint2Title">③ トラフ側採血（C2）</div>
+              <div class="field-2col">
+                <div class="field">
+                  <label for="tpC2">実測トラフ</label>
+                  <div class="input-unit accent"><input id="tpC2" type="number" min="0.5" max="80" step="0.1" value="13.2" /><span>µg/mL</span></div>
+                </div>
+                <div class="field">
+                  <label for="tpT2Val" id="tpT2Label">次回投与前</label>
+                  <div class="input-unit"><input id="tpT2Val" type="number" min="0" max="72" step="0.25" value="0.5" /><span id="tpT2Unit">時間前</span></div>
+                </div>
+              </div>
+
+              <details class="fold-box">
+                <summary>採血パターン変更（トラフ先行・初回非定常）</summary>
+                <div class="fold-body">
+                  <div class="seg vertical" id="tpModeControl">
+                    <button type="button" data-val="ss_same" class="active">定常・同一間隔（ピーク→トラフ）</button>
+                    <button type="button" data-val="ss_pre_trough">定常・トラフ先行（投与前トラフ→ピーク）</button>
+                    <button type="button" data-val="non_ss">非定常・初回投与後（C0→ピーク→トラフ）</button>
+                  </div>
+                  <div class="field hidden" id="tpCpreGroup">
+                    <label for="tpCpre">投与前濃度 C0（初回なら 0）</label>
+                    <div class="input-unit"><input id="tpCpre" type="number" min="0" max="60" step="0.1" value="0" /><span>µg/mL</span></div>
+                  </div>
+                  <div class="radio-row" id="tpPoint2Hint">
+                    <label><input type="radio" name="tpT2Type" value="before_next" checked /> 次回投与〇時間前</label>
+                    <label><input type="radio" name="tpT2Type" value="after_start" /> 点滴開始〇時間後</label>
+                  </div>
+                </div>
+              </details>
+
+              <button type="button" class="btn-link-full" id="btnTwoPointToBayes">
+                この2点データでベイジアン解析を行う →
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Answer First -->
+          <div class="result-col">
+            <div id="twoPointHero"></div>
+            <div class="panel" id="twoPointRecsPanel"></div>
+            <div class="panel chart-panel">
+              <div class="sim-bar">
+                <span class="sim-bar-title">変更案との比較</span>
+                <div class="sim-inline-inputs">
+                  <input id="tpNewDose" type="number" min="250" max="2500" step="250" value="1000" aria-label="比較投与量" /><span>mg</span>
+                  <span>q</span><input id="tpNewTau" type="number" min="6" max="72" step="1" value="12" aria-label="比較間隔" /><span>h</span>
+                  <input id="tpNewDur" type="hidden" value="1" />
+                </div>
+              </div>
+              <div id="tpNewSummary" class="sim-result-line"></div>
+              <div id="twoPointChartContainer"></div>
+            </div>
+            <details class="fold-panel" id="tpFormulaPanel">
+              <summary>一次速度論式の計算過程（ke / Cmax / Cmin / Vd / 対数台形法）を見る</summary>
+              <div class="fold-panel-body" id="tpFormulaBody"></div>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <footer class="app-footer">
+        抗菌薬TDM臨床実践ガイドライン2022 / ASHP 2020準拠（支援ツール）。最終判断は臨床経過・腎機能推移・施設手順に基づき確認してください。
+      </footer>
     </main>
+
+    <!-- Modal: 3-Method Comparison -->
+    <div class="modal-backdrop hidden" id="modalCompare" role="dialog" aria-modal="true" aria-labelledby="modalCompareTitle">
+      <div class="modal-box">
+        <div class="modal-head">
+          <h2 id="modalCompareTitle">3手法の比較</h2>
+          <button type="button" class="modal-close" data-close-modal="modalCompare">×</button>
+        </div>
+        <div class="modal-body" id="compareTableContainer"></div>
+      </div>
+    </div>
+
+    <!-- Modal: EMR / SOAP Report -->
+    <div class="modal-backdrop hidden" id="modalReport" role="dialog" aria-modal="true" aria-labelledby="modalReportTitle">
+      <div class="modal-box">
+        <div class="modal-head">
+          <h2 id="modalReportTitle">カルテ記載・TDMコメント出力</h2>
+          <button type="button" class="modal-close" data-close-modal="modalReport">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="report-toolbar">
+            <div class="seg" id="reportFormatControl" style="width:220px;">
+              <button type="button" data-val="soap" class="active">SOAP形式</button>
+              <button type="button" data-val="tdm">TDM報告書</button>
+            </div>
+            <button type="button" class="btn-primary" id="btnCopyReport">コピーする</button>
+          </div>
+          <textarea id="reportTextarea" class="report-textarea" rows="15" readonly></textarea>
+        </div>
+      </div>
+    </div>
 
     <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
@@ -3697,58 +3070,46 @@ button, input, select, textarea {
   </script>
     <script>
 /**
- * Vancomycin TDM Application Controller
- * Connects Patient Sidebar, Trough-Guided Mode, Bayesian MAP Forecasting Mode,
- * Two-Point First-Order Kinetics Mode, and Cross-Method Comparison / EMR Report.
+ * Vancomycin TDM Application Controller (Streamlined Minimal Clinical UX)
  */
 (function () {
   "use strict";
 
   const PK = window.VcmPK;
   const Charts = window.VcmCharts;
-  const STORAGE_KEY = "vcm_tdm_tool_state_v1";
+  const STORAGE_KEY = "vcm_tdm_tool_state_v2";
 
-  // Clinical case presets
   const PRESETS = {
     standard: {
-      label: "標準成人 (65歳男・MRSA菌血症)",
+      label: "標準成人 (65歳男)",
       patient: { age: 65, sex: "M", heightCm: 168, weightKg: 64, scr: 0.85, dialysis: "none", weightBasis: "auto", scrFloor06: false },
       target: { mic: 1.0, aucCenter: 475 },
-      trough: { dose: 1000, tau: 12, duration: 1, trough: 13.2, targetTrough: 12.5, isSteadyState: true, isSevere: true, nephrotoxins: false },
+      trough: { dose: 1000, tau: 12, duration: 1, trough: 13.2, targetTrough: 12.5, isSteadyState: true, isSevere: false, nephrotoxins: false },
       bayesian: {
         modelId: "yasuhara",
+        sampleMode: "2pt",
+        quickTrough: 13.2,
+        quickPeak: 27.8,
         gen: { load: 1500, dose: 1000, tau: 12, dur: 1, count: 4 },
-        doses: [
-          { time: 0, amount: 1500, duration: 1.5 },
-          { time: 12, amount: 1000, duration: 1 },
-          { time: 24, amount: 1000, duration: 1 },
-          { time: 36, amount: 1000, duration: 1 },
-        ],
-        obs: [
-          { label: "トラフ (4回目直前)", time: 35.5, conc: 13.2 },
-          { label: "ピーク (4回目終了2h後)", time: 39.0, conc: 27.8 },
-        ],
+        doses: null, // auto-built on init
+        obs: null,
         next: { dose: 1000, tau: 12, duration: 1, holdExtra: 0 },
       },
       twopoint: { mode: "ss_same", dose: 1000, tau: 12, duration: 1, cPre: 0, c1: 27.8, t1PostInf: 2.0, c2: 13.2, t2Type: "before_next", t2Val: 0.5, newDose: 1000, newTau: 12, newDur: 1 },
     },
     elderly_ckd: {
-      label: "高齢・腎機能低下 (78歳女・SCr 1.4)",
+      label: "高齢・腎機能低下 (78歳女)",
       patient: { age: 78, sex: "F", heightCm: 152, weightKg: 46, scr: 1.4, dialysis: "none", weightBasis: "auto", scrFloor06: false },
       target: { mic: 1.0, aucCenter: 450 },
       trough: { dose: 750, tau: 12, duration: 1, trough: 22.8, targetTrough: 12.5, isSteadyState: true, isSevere: false, nephrotoxins: true },
       bayesian: {
         modelId: "yasuhara",
+        sampleMode: "2pt",
+        quickTrough: 18.4,
+        quickPeak: 31.2,
         gen: { load: 1250, dose: 750, tau: 24, dur: 1, count: 3 },
-        doses: [
-          { time: 0, amount: 1250, duration: 1.5 },
-          { time: 24, amount: 750, duration: 1 },
-          { time: 48, amount: 750, duration: 1 },
-        ],
-        obs: [
-          { label: "トラフ (3回目直前)", time: 47.5, conc: 18.4 },
-          { label: "ピーク (3回目終了2h後)", time: 51.0, conc: 31.2 },
-        ],
+        doses: null,
+        obs: null,
         next: { dose: 500, tau: 24, duration: 1, holdExtra: 0 },
       },
       twopoint: { mode: "ss_same", dose: 750, tau: 24, duration: 1, cPre: 0, c1: 31.2, t1PostInf: 2.0, c2: 18.4, t2Type: "before_next", t2Val: 0.5, newDose: 500, newTau: 24, newDur: 1 },
@@ -3760,39 +3121,29 @@ button, input, select, textarea {
       trough: { dose: 1250, tau: 12, duration: 1.5, trough: 11.4, targetTrough: 12.5, isSteadyState: true, isSevere: true, nephrotoxins: false },
       bayesian: {
         modelId: "goti",
+        sampleMode: "2pt",
+        quickTrough: 11.4,
+        quickPeak: 24.6,
         gen: { load: 2500, dose: 1250, tau: 12, dur: 1.5, count: 4 },
-        doses: [
-          { time: 0, amount: 2500, duration: 2.5 },
-          { time: 12, amount: 1250, duration: 1.5 },
-          { time: 24, amount: 1250, duration: 1.5 },
-          { time: 36, amount: 1250, duration: 1.5 },
-        ],
-        obs: [
-          { label: "トラフ (4回目直前)", time: 35.5, conc: 11.4 },
-          { label: "ピーク (4回目終了2h後)", time: 39.5, conc: 24.6 },
-        ],
+        doses: null,
+        obs: null,
         next: { dose: 1500, tau: 12, duration: 1.5, holdExtra: 0 },
       },
       twopoint: { mode: "ss_same", dose: 1250, tau: 12, duration: 1.5, cPre: 0, c1: 24.6, t1PostInf: 2.0, c2: 11.4, t2Type: "before_next", t2Val: 0.5, newDose: 1500, newTau: 12, newDur: 1.5 },
     },
     arc: {
-      label: "ICU過濾過 ARC (42歳男・SCr 0.55)",
+      label: "過濾過 ARC (42歳男・SCr 0.55)",
       patient: { age: 42, sex: "M", heightCm: 175, weightKg: 72, scr: 0.55, dialysis: "none", weightBasis: "auto", scrFloor06: false },
       target: { mic: 1.0, aucCenter: 475 },
       trough: { dose: 1000, tau: 12, duration: 1, trough: 6.4, targetTrough: 12.5, isSteadyState: true, isSevere: true, nephrotoxins: false },
       bayesian: {
         modelId: "goti",
+        sampleMode: "2pt",
+        quickTrough: 6.4,
+        quickPeak: 18.2,
         gen: { load: 2000, dose: 1000, tau: 12, dur: 1, count: 4 },
-        doses: [
-          { time: 0, amount: 2000, duration: 2 },
-          { time: 12, amount: 1000, duration: 1 },
-          { time: 24, amount: 1000, duration: 1 },
-          { time: 36, amount: 1000, duration: 1 },
-        ],
-        obs: [
-          { label: "トラフ (4回目直前)", time: 35.5, conc: 6.4 },
-          { label: "ピーク (4回目終了2h後)", time: 39.0, conc: 18.2 },
-        ],
+        doses: null,
+        obs: null,
         next: { dose: 1250, tau: 8, duration: 1.5, holdExtra: 0 },
       },
       twopoint: { mode: "ss_same", dose: 1000, tau: 12, duration: 1, cPre: 0, c1: 18.2, t1PostInf: 2.0, c2: 6.4, t2Type: "before_next", t2Val: 0.5, newDose: 1250, newTau: 8, newDur: 1.5 },
@@ -3803,8 +3154,30 @@ button, input, select, textarea {
     return JSON.parse(JSON.stringify(obj));
   }
 
+  function rebuildBayesFromQuick(by) {
+    const g = by.gen;
+    const doses = PK.buildRegimenDoses({
+      loadingDose: g.load,
+      dose: g.dose,
+      tau: g.tau,
+      duration: g.dur,
+      numDoses: g.count,
+    });
+    by.doses = doses.map((d) => ({ time: d.time, amount: d.amount, duration: d.duration }));
+    const last = by.doses[by.doses.length - 1];
+    const tTrough = by.doses.length >= 2 ? Math.max(0.5, last.time - 0.5) : Math.max(1, g.tau - 0.5);
+    const tPeak = last.time + last.duration + 2.0;
+
+    const obs = [{ label: "トラフ", time: tTrough, conc: Number(by.quickTrough) || 12 }];
+    if (by.sampleMode === "2pt") {
+      obs.push({ label: "ピーク", time: tPeak, conc: Number(by.quickPeak) || 26 });
+    }
+    by.obs = obs;
+  }
+
   function defaultState() {
     const base = deepClone(PRESETS.standard);
+    rebuildBayesFromQuick(base.bayesian);
     return {
       activeTab: "trough",
       reportFormat: "soap",
@@ -3831,7 +3204,11 @@ button, input, select, textarea {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return defaultState();
       const parsed = JSON.parse(raw);
-      return Object.assign(defaultState(), parsed);
+      const merged = Object.assign(defaultState(), parsed);
+      if (!merged.bayesian.doses || !merged.bayesian.obs) {
+        rebuildBayesFromQuick(merged.bayesian);
+      }
+      return merged;
     } catch {
       return defaultState();
     }
@@ -3841,13 +3218,11 @@ button, input, select, textarea {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
-      // Ignore storage errors in restricted environments
+      // ignore
     }
   }
 
-  function $(id) {
-    return document.getElementById(id);
-  }
+  function $(id) { return document.getElementById(id); }
 
   function esc(str) {
     return String(str == null ? "" : str)
@@ -3858,8 +3233,11 @@ button, input, select, textarea {
   }
 
   function fmt(num, digits = 1) {
-    if (!Number.isFinite(num)) return "—";
-    return num.toFixed(digits);
+    return Number.isFinite(num) ? num.toFixed(digits) : "—";
+  }
+
+  function infHours(dose) {
+    return dose <= 1000 ? 1.0 : dose <= 1500 ? 1.5 : 2.0;
   }
 
   function showToast(msg) {
@@ -3868,33 +3246,29 @@ button, input, select, textarea {
     el.textContent = msg;
     el.classList.remove("hidden");
     clearTimeout(el._timer);
-    el._timer = setTimeout(() => el.classList.add("hidden"), 2600);
+    el._timer = setTimeout(() => el.classList.add("hidden"), 2400);
   }
 
-  function setSegmentedActive(containerId, val) {
-    const el = $(containerId);
+  function setSeg(id, val) {
+    const el = $(id);
     if (!el) return;
-    el.querySelectorAll("button").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.val === String(val));
-    });
+    el.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.val === String(val)));
   }
 
-  // Sync state -> DOM inputs
-  function syncInputsFromState() {
+  // Sync state -> inputs
+  function syncInputs() {
     const p = state.patient;
     $("ptAge").value = p.age;
     $("ptHeight").value = p.heightCm;
     $("ptWeight").value = p.weightKg;
     $("ptScr").value = p.scr;
     $("ptScrFloor").checked = Boolean(p.scrFloor06);
-    setSegmentedActive("sexControl", p.sex);
-    setSegmentedActive("dialysisControl", p.dialysis);
-    setSegmentedActive("weightBasisControl", p.weightBasis);
-
+    setSeg("sexControl", p.sex);
+    setSeg("dialysisControl", p.dialysis);
+    setSeg("weightBasisControl", p.weightBasis);
     $("targetMic").value = state.target.mic;
     $("targetAucCenter").value = state.target.aucCenter;
 
-    // Trough
     const tr = state.trough;
     $("trDose").value = tr.dose;
     $("trTau").value = tr.tau;
@@ -3905,25 +3279,25 @@ button, input, select, textarea {
     $("trSevere").checked = Boolean(tr.isSevere);
     $("trNephro").checked = Boolean(tr.nephrotoxins);
 
-    // Bayesian
     const by = state.bayesian;
+    setSeg("bayesModelSeg", by.modelId);
+    setSeg("bayesSampleModeSeg", by.sampleMode || "2pt");
+    $("bQuickPeakWrap").classList.toggle("hidden", by.sampleMode === "1pt");
     $("bgLoad").value = by.gen.load;
     $("bgDose").value = by.gen.dose;
     $("bgTau").value = by.gen.tau;
     $("bgDur").value = by.gen.dur;
     $("bgCount").value = by.gen.count;
+    $("bQuickTrough").value = by.quickTrough;
+    $("bQuickPeak").value = by.quickPeak;
     $("simNextDose").value = by.next.dose;
     $("simNextTau").value = by.next.tau;
     $("simNextDur").value = by.next.duration;
     $("simHoldExtra").value = by.next.holdExtra;
-    $("bayesModelCards").querySelectorAll(".model-card").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.model === by.modelId);
-    });
-    renderBayesTables();
+    renderBayesMiniTables();
 
-    // Two-point
     const tp = state.twopoint;
-    setSegmentedActive("tpModeControl", tp.mode);
+    setSeg("tpModeControl", tp.mode);
     $("tpDose").value = tp.dose;
     $("tpTau").value = tp.tau;
     $("tpDur").value = tp.duration;
@@ -3935,12 +3309,10 @@ button, input, select, textarea {
     $("tpNewDose").value = tp.newDose;
     $("tpNewTau").value = tp.newTau;
     $("tpNewDur").value = tp.newDur;
-    document.querySelectorAll('input[name="tpT2Type"]').forEach((r) => {
-      r.checked = r.value === tp.t2Type;
-    });
+    document.querySelectorAll('input[name="tpT2Type"]').forEach((r) => (r.checked = r.value === tp.t2Type));
     updateTwoPointModeUI();
 
-    setSegmentedActive("reportFormatControl", state.reportFormat);
+    setSeg("reportFormatControl", state.reportFormat);
     switchTab(state.activeTab, false);
   }
 
@@ -3948,257 +3320,187 @@ button, input, select, textarea {
     const mode = state.twopoint.mode;
     const isPre = mode === "ss_pre_trough";
     const isNonSs = mode === "non_ss";
-    $("tpCpreGroup").style.display = isNonSs ? "" : "none";
-    $("tpPoint2Hint").style.display = isPre ? "none" : "flex";
+    $("tpCpreGroup").classList.toggle("hidden", !isNonSs);
+    $("tpPoint2Hint").classList.toggle("hidden", isPre);
 
     if (isPre) {
-      $("tpPoint2Title").textContent = "採血点 2：投与直前トラフ（Cpre = C2）";
-      $("tpT2Label").textContent = "投与開始前の採血時間";
+      $("tpPoint2Title").textContent = "③ 投与前トラフ（C2）";
+      $("tpT2Label").textContent = "投与前の時間";
       $("tpT2Unit").textContent = "時間前";
     } else {
-      $("tpPoint2Title").textContent = "採血点 2：トラフ側濃度（C2）";
+      $("tpPoint2Title").textContent = "③ トラフ側採血（C2）";
       const isBefore = state.twopoint.t2Type === "before_next";
-      $("tpT2Label").textContent = isBefore ? "次回投与前の時間" : "点滴開始からの経過時間";
+      $("tpT2Label").textContent = isBefore ? "次回投与前" : "開始からの時間";
       $("tpT2Unit").textContent = isBefore ? "時間前" : "時間後";
     }
   }
 
   function switchTab(tabId, shouldSave = true) {
     state.activeTab = tabId;
-    document.querySelectorAll(".mode-tab").forEach((btn) => {
-      const active = btn.dataset.tab === tabId;
-      btn.classList.toggle("active", active);
-      btn.setAttribute("aria-selected", active ? "true" : "false");
+    document.querySelectorAll(".method-tab").forEach((b) => {
+      const active = b.dataset.tab === tabId;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-selected", active ? "true" : "false");
     });
-    ["trough", "bayesian", "twopoint", "compare"].forEach((id) => {
-      const panel = $("panel-" + id);
-      if (panel) panel.classList.toggle("hidden", id !== tabId);
+    ["trough", "bayesian", "twopoint"].forEach((id) => {
+      const v = $("view-" + id);
+      if (v) v.classList.toggle("hidden", id !== tabId);
     });
     if (shouldSave) saveState();
     recalculateAndRender();
   }
 
   // =========================================================================
-  // Render Patient Sidebar & Empiric Dosing
+  // Patient Strip
   // =========================================================================
 
-  function renderPatientPanel(metrics) {
-    const card = $("patientMetricsCard");
+  function renderPatientStrip(metrics) {
+    const crclEl = $("patientCrclSummary");
     if (!metrics.valid) {
-      card.innerHTML = `<div class="alert-item alert-danger">年齢・身長・体重・SCrに有効な数値を入力してください。</div>`;
-      $("empiricCard").innerHTML = "";
+      crclEl.innerHTML = `<span class="ps-crcl-label">CrCl</span><strong class="ps-crcl-val" style="color:#dc2626">入力エラー</strong>`;
+      $("patientExtraStats").innerHTML = "";
+      $("empiricBanner").innerHTML = "";
       return;
     }
 
-    card.innerHTML = `
-      <div class="metric-label-row">
-        <span class="metric-title">Cockcroft-Gault 推算 CrCl</span>
-        <span class="stage-badge stage-${metrics.renalTone}">${esc(metrics.renalStage)}</span>
-      </div>
-      <div class="crcl-value-row">
-        <span class="crcl-big-num">${fmt(metrics.crcl, 1)}</span>
-        <span class="crcl-unit">mL/min</span>
-        <span class="basis-pill">${esc(metrics.cgWeightLabel)}</span>
-      </div>
-      <div class="metrics-secondary-grid">
-        <div class="mini-metric">
-          <span class="mini-label">日本人 eGFR / 個別化</span>
-          <span class="mini-val">${fmt(metrics.egfr, 1)} <small>/ ${fmt(metrics.egfrIndiv, 1)}</small></span>
-        </div>
-        <div class="mini-metric">
-          <span class="mini-label">BMI ${metrics.isObese ? "(肥満)" : ""}</span>
-          <span class="mini-val">${fmt(metrics.bmi, 1)} <small>kg/m²</small></span>
-        </div>
-        <div class="mini-metric">
-          <span class="mini-label">理想体重 (IBW)</span>
-          <span class="mini-val">${fmt(metrics.ibw, 1)} <small>kg</small></span>
-        </div>
-        <div class="mini-metric">
-          <span class="mini-label">調整体重 (AdjBW)</span>
-          <span class="mini-val">${fmt(metrics.adjbw, 1)} <small>kg</small></span>
-        </div>
-      </div>
-      ${metrics.scrRoundedApplied ? `<div class="empiric-sub">※SCr実測 ${metrics.scrRaw} → 0.6 mg/dL 補正適用中</div>` : ""}
+    const toneColor =
+      metrics.renalTone === "normal" || metrics.renalTone === "arc"
+        ? "#166534"
+        : metrics.renalTone === "moderate"
+        ? "#92400e"
+        : "#991b1b";
+
+    crclEl.innerHTML = `
+      <span class="ps-crcl-label">CrCl</span>
+      <strong class="ps-crcl-val" style="color:${toneColor}">${fmt(metrics.crcl, 0)}</strong>
+      <span class="ps-crcl-unit">mL/min${metrics.dialysis === "hd" ? " (HD)" : ""}</span>
     `;
 
-    // MIC alert
-    const mic = Number(state.target.mic) || 1.0;
-    const micBox = $("micAlertBox");
-    if (mic >= 2.0) {
-      micBox.innerHTML = `<div class="alert-item alert-danger" style="margin:0;font-size:0.73rem;"><strong>MIC ≥ 2 µg/mL 警告：</strong>AUC/MIC ≥ 400 の達成に AUC24 ≥ ${(400 * mic).toFixed(0)} が必要となり腎障害リスクが極めて高くなります。DAP・LZD・TEIC等への代替を検討してください。</div>`;
-    } else {
-      micBox.innerHTML = "";
-    }
+    $("patientExtraStats").innerHTML =
+      `eGFR <strong>${fmt(metrics.egfr, 0)}</strong> ｜ BMI <strong>${fmt(metrics.bmi, 1)}</strong> ｜ IBW <strong>${fmt(metrics.ibw, 1)}kg</strong> ｜ AdjBW <strong>${fmt(metrics.adjbw, 1)}kg</strong>（${esc(metrics.cgWeightLabel)}）`;
 
-    // Empiric initial dosing card
-    const empiric = PK.calcInitialEmpiric(metrics, state.bayesian.modelId, state.target.aucCenter, mic);
-    if (empiric) {
-      const top = empiric.topRegimen;
-      $("empiricCard").innerHTML = `
-        <div class="empiric-title">初期投与設計 目安（母集団PK: ${esc(PK.MODELS[state.bayesian.modelId].shortName)}）</div>
-        <div class="empiric-row">
-          <span>初回負荷量 (25–30 mg/kg)</span>
-          <strong>${empiric.loadPractical} mg（${empiric.loadDuration}h点滴）</strong>
-        </div>
-        <div class="empiric-sub">範囲: ${empiric.loadMin}–${empiric.loadMax} mg（重症例・早期到達目的で推奨）</div>
-        ${
-          top
-            ? `<div class="empiric-row" style="margin-top:4px;padding-top:5px;border-top:1px dashed #7dd3fc;">
-                <span>初期維持量 候補</span>
-                <strong>${top.dose} mg q${top.tau}h（${top.duration}h点滴）</strong>
-              </div>
-              <div class="empiric-sub">予測AUC24: ${fmt(top.auc24, 0)} / 予測トラフ: ${fmt(top.cmin, 1)} µg/mL</div>`
-            : ""
-        }
+    const mic = Number(state.target.mic) || 1.0;
+    $("micAlertBox").innerHTML =
+      mic >= 2
+        ? `<div class="alert-note danger">MIC ≥ 2 µg/mL：VCMでのAUC/MIC ≥ 400達成は腎障害リスクが極めて高いため代替薬（DAP・LZD・TEIC等）を検討してください。</div>`
+        : "";
+
+    const emp = PK.calcInitialEmpiric(metrics, state.bayesian.modelId, state.target.aucCenter, mic);
+    if (emp && emp.topRegimen) {
+      $("empiricBanner").innerHTML = `
+        <span><strong>初回負荷量目安 (25–30 mg/kg)：</strong>${emp.loadPractical} mg（${emp.loadDuration}h点滴）</span>
+        <span><strong>初期維持量目安：</strong>${emp.topRegimen.dose} mg q${emp.topRegimen.tau}h（予測AUC ${fmt(emp.topRegimen.auc24, 0)} / トラフ ${fmt(emp.topRegimen.cmin, 1)}）</span>
       `;
     }
   }
 
   // =========================================================================
-  // Tab 1: Trough-Guided Rendering
+  // Tab 1: Trough
   // =========================================================================
 
-  function renderTroughTab(metrics) {
-    const trInput = Object.assign({}, state.trough, { mic: state.target.mic });
-    const res = PK.evaluateTrough(trInput, metrics);
+  function renderTrough(metrics) {
+    const res = PK.evaluateTrough(Object.assign({}, state.trough, { mic: state.target.mic }), metrics);
     lastComputed.troughRes = res;
 
-    const area = $("troughResultArea");
     if (!res.ok) {
-      area.innerHTML = `<div class="card"><div class="alert-item alert-danger">${esc(res.error)}</div></div>`;
+      $("troughHero").innerHTML = `<div class="hero-card tone-critical"><div class="alert-note danger">${esc(res.error)}</div></div>`;
+      $("troughRecsPanel").innerHTML = "";
       $("troughChartContainer").innerHTML = "";
       return;
     }
 
-    const gaugeHtml = Charts.renderRangeGaugeHtml({
-      value: res.measured,
-      min: 0,
-      max: 30,
-      low: 10,
-      high: 15,
-      unit: "",
-    });
+    const gaugeHtml = Charts.renderRangeGaugeHtml({ value: res.measured, min: 0, max: 30, low: 10, high: 15 });
+    const topCand = res.candidates[0];
+    const isHighHold = res.measured > 15;
 
-    const holdBlock =
-      res.measured > 15
-        ? `<div class="kpi-box" style="background:#fef2f2;border-color:#fca5a5;">
-            <span class="kpi-label">推定休薬（Hold）待機時間</span>
-            <span class="kpi-val" style="color:#991b1b;">${fmt(res.holdTo15, 1)} <small>h (→15)</small></span>
-            <span class="kpi-sub">目標 ${fmt(res.targetTrough, 1)} まで約 ${fmt(res.holdToTarget, 1)} h（推定t1/2: ${fmt(res.tHalfEst, 1)}h）</span>
-          </div>`
-        : `<div class="kpi-box">
-            <span class="kpi-label">休薬（Hold）の必要性</span>
-            <span class="kpi-val" style="color:#166534;">不要</span>
-            <span class="kpi-sub">推定消失半減期 t1/2 ≈ ${fmt(res.tHalfEst, 1)} h</span>
-          </div>`;
-
-    const bayesRefBlock = res.bayesEst
-      ? `<div class="kpi-box kpi-accent">
-          <span class="kpi-label">参考：簡易ベイジアン推定 AUC24</span>
-          <span class="kpi-val">${fmt(res.bayesEst.auc24, 0)} <small>µg·h/mL</small></span>
-          <span class="kpi-sub">90%予測幅: ${fmt(res.bayesEst.auc24Low, 0)}–${fmt(res.bayesEst.auc24High, 0)}（トラフ1点は幅広）</span>
+    const rightBox = isHighHold
+      ? `<div class="hero-rec-box hold-box">
+          <div class="hero-rec-label">休薬（Hold）待機目安</div>
+          <div class="hero-rec-main">約 ${fmt(res.holdTo15, 0)} 時間</div>
+          <div class="hero-rec-sub">15 µg/mL 以下へ低下（目標 ${fmt(res.targetTrough, 1)} まで ${fmt(res.holdToTarget, 0)}h）</div>
         </div>`
-      : `<div class="kpi-box"><span class="kpi-label">簡易ベイジアン推定 AUC24</span><span class="kpi-val">—</span><span class="kpi-sub">患者腎機能を入力</span></div>`;
+      : topCand
+      ? `<div class="hero-rec-box">
+          <div class="hero-rec-label">${res.tone === "optimal" ? "現行継続 / 調整目安" : "調整案（比例式）"}</div>
+          <div class="hero-rec-main">${topCand.dose} mg q${topCand.tau}h</div>
+          <div class="hero-rec-sub">予測トラフ ${fmt(topCand.predTroughLinear, 1)} µg/mL</div>
+        </div>`
+      : "";
 
-    const alertsHtml =
-      res.alerts.length > 0
-        ? `<div class="alert-list">${res.alerts.map((a) => `<div class="alert-item"><span>⚠</span><span>${esc(a)}</span></div>`).join("")}</div>`
-        : "";
+    const alertHtml = res.alerts.length
+      ? `<div class="alert-note">${esc(res.alerts[0])}</div>`
+      : "";
 
-    const rowsHtml = res.candidates
-      .map((c) => {
-        const aucBadge =
-          c.predAucMic !== null
-            ? PK.classifyAUC(c.predAucBayes, state.target.mic)
-            : null;
-        return `
-          <tr>
-            <td><strong>${c.dose} mg q${c.tau}h</strong> ${c.isCurrent ? '<span class="status-pill pill-low">現行</span>' : ""}<br><small style="color:#64748b">点滴 ${c.duration}h以上 / 1日 ${fmt(c.dailyDose, 0)} mg</small></td>
-            <td><strong>${fmt(c.predTroughLinear, 1)} µg/mL</strong></td>
-            <td>${c.predAucBayes !== null ? `<strong>${fmt(c.predAucBayes, 0)}</strong> µg·h/mL` : "—"}</td>
-            <td>${aucBadge ? `<span class="status-pill pill-${aucBadge.tone}">${esc(aucBadge.label)}</span>` : "—"}</td>
-          </tr>
-        `;
-      })
-      .join("");
-
-    area.innerHTML = `
-      <div class="card">
-        <div class="status-banner tone-${res.tone}">
-          <div class="banner-top">
-            <span class="banner-headline">${esc(res.headline)}</span>
-            <span class="status-pill pill-${res.tone}">${esc(res.category)}</span>
+    $("troughHero").innerHTML = `
+      <div class="hero-card tone-${res.tone}">
+        <div class="hero-top">
+          <div class="hero-metric">
+            <span class="hero-kicker">実測トラフ値（現行 ${res.dose} mg q${res.tau}h）</span>
+            <div class="hero-big">${fmt(res.measured, 1)} <small>µg/mL</small></div>
           </div>
-          <div style="font-size:0.82rem;">${esc(res.actionSummary)}</div>
+          ${rightBox}
         </div>
-
+        <div class="hero-verdict-row">
+          <span class="badge badge-${res.tone}">${esc(res.category)}</span>
+          <span class="hero-verdict-text">${esc(res.actionSummary)}</span>
+        </div>
         ${gaugeHtml}
-        ${alertsHtml}
-
-        <div class="kpi-grid">
-          <div class="kpi-box">
-            <span class="kpi-label">実測トラフ値</span>
-            <span class="kpi-val">${fmt(res.measured, 1)} <small>µg/mL</small></span>
-            <span class="kpi-sub">現行: ${res.dose} mg q${res.tau}h (${fmt(res.dailyDose, 0)} mg/日)</span>
-          </div>
-          <div class="kpi-box">
-            <span class="kpi-label">線形比例 目標1日投与量</span>
-            <span class="kpi-val">${fmt(res.idealDailyDose, 0)} <small>mg/日</small></span>
-            <span class="kpi-sub">目標トラフ ${fmt(res.targetTrough, 1)} µg/mL 基準</span>
-          </div>
-          ${holdBlock}
-          ${bayesRefBlock}
-        </div>
-
-        <h3 style="margin-top:14px;">トラフ線形比例式による投与量調整候補（250 mg単位）</h3>
-        <p class="card-desc" style="margin-bottom:9px;">定常状態の線形1次速度論 <code>New Daily Dose = Old Daily Dose × (Target / Measured)</code> に基づく候補と、参考ベイジアン推定AUC24です。</p>
-        <div class="editable-table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>推奨レジメン候補</th>
-                <th>予測トラフ（比例式）</th>
-                <th>参考：推定AUC24</th>
-                <th>AUC/MIC 判定</th>
-              </tr>
-            </thead>
-            <tbody>${rowsHtml || '<tr><td colspan="4">該当範囲内の候補がありません。</td></tr>'}</tbody>
-          </table>
+        ${alertHtml}
+        <div class="hero-mini-stats">
+          ${res.bayesEst ? `<span>参考ベイジアン AUC24: <strong>${fmt(res.bayesEst.auc24, 0)}</strong>（予測幅 ${fmt(res.bayesEst.auc24Low, 0)}–${fmt(res.bayesEst.auc24High, 0)}）</span>` : ""}
+          <span>推定半減期: <strong>${fmt(res.tHalfEst, 1)} h</strong></span>
         </div>
       </div>
     `;
 
-    // Render steady-state trough chart (Current vs Top Proportional Candidate)
+    // Top 3 proportional candidates as clean cards
+    const top3 = res.candidates.slice(0, 3);
+    $("troughRecsPanel").innerHTML = `
+      <div class="recs-head">
+        <h3>調整レジメン候補（線形比例式）</h3>
+        <span>目標トラフ ${fmt(res.targetTrough, 1)} µg/mL 基準</span>
+      </div>
+      <div class="rec-cards-3">
+        ${top3
+          .map(
+            (c, i) => `
+          <div class="rec-card ${i === 0 ? "selected" : ""}">
+            <div class="rec-card-top">
+              <span class="rec-dose">${c.dose} mg q${c.tau}h</span>
+              ${i === 0 ? '<span class="badge badge-optimal">最優先</span>' : ""}
+            </div>
+            <div class="rec-meta">予測トラフ: <strong>${fmt(c.predTroughLinear, 1)} µg/mL</strong></div>
+            <div class="rec-meta">${c.predAucBayes ? `参考AUC24: <strong>${fmt(c.predAucBayes, 0)}</strong>` : `点滴 ${c.duration}h以上`}</div>
+          </div>
+        `
+          )
+          .join("")}
+      </div>
+    `;
+
+    // Chart
     if (res.bayesEst && res.bayesEst.posteriorConstants) {
       const pConst = res.bayesEst.posteriorConstants;
       const tMax = Math.max(48, res.tau * 4);
       const curDoses = PK.buildRegimenDoses({ dose: res.dose, tau: res.tau, duration: res.duration, numDoses: Math.ceil(tMax / res.tau) + 2 });
-      const curCurve = PK.generateCurve(pConst, curDoses, 0, tMax);
-      const curves = [{ id: "cur", label: `現行 (${res.dose}mg q${res.tau}h)`, color: "#0f62fe", width: 2.4, points: curCurve }];
+      const curves = [{ id: "cur", label: `現行 (${res.dose}mg q${res.tau}h)`, color: "#1d4ed8", width: 2.3, points: PK.generateCurve(pConst, curDoses, 0, tMax) }];
 
-      const bestCand = res.candidates.find((c) => !c.isCurrent) || res.candidates[0];
-      if (bestCand && !bestCand.isCurrent) {
-        const newDoses = PK.buildRegimenDoses({ dose: bestCand.dose, tau: bestCand.tau, duration: bestCand.duration, numDoses: Math.ceil(tMax / bestCand.tau) + 2 });
-        curves.push({
-          id: "rec",
-          label: `調整案 (${bestCand.dose}mg q${bestCand.tau}h)`,
-          color: "#16a34a",
-          dashed: true,
-          width: 2.2,
-          points: PK.generateCurve(pConst, newDoses, 0, tMax),
-        });
+      const alt = top3.find((c) => !c.isCurrent);
+      if (alt) {
+        const newDoses = PK.buildRegimenDoses({ dose: alt.dose, tau: alt.tau, duration: alt.duration, numDoses: Math.ceil(tMax / alt.tau) + 2 });
+        curves.push({ id: "alt", label: `調整案 (${alt.dose}mg q${alt.tau}h)`, color: "#16a34a", dashed: true, width: 2.2, points: PK.generateCurve(pConst, newDoses, 0, tMax) });
       }
-
-      const troughPlotT = Math.min(tMax - 0.5, Math.max(res.tau, Math.floor(tMax / res.tau - 1) * res.tau) - 0.5);
+      const plotT = Math.min(tMax - 0.5, Math.max(res.tau, Math.floor(tMax / res.tau - 1) * res.tau) - 0.5);
       Charts.renderConcChart($("troughChartContainer"), {
-        title: "トラフ値に基づく定常状態シミュレーション（現行 vs 線形調整案）",
+        title: "血中濃度推移（定常状態イメージ）",
         tMin: 0,
         tMax,
         curves,
-        observations: [{ time: troughPlotT, conc: res.measured, label: "実測トラフ" }],
+        observations: [{ time: plotT, conc: res.measured, label: "実測" }],
         targetTroughLow: 10,
         targetTroughHigh: 15,
         warnLine: 20,
+        height: 245,
       });
     } else {
       $("troughChartContainer").innerHTML = "";
@@ -4206,51 +3508,45 @@ button, input, select, textarea {
   }
 
   // =========================================================================
-  // Tab 2: Bayesian MAP Forecasting Rendering
+  // Tab 2: Bayesian
   // =========================================================================
 
-  function renderBayesTables() {
-    // Doses table
-    const dBody = $("bayesDoseTbody");
-    dBody.innerHTML = state.bayesian.doses
+  function renderBayesMiniTables() {
+    $("bayesDoseTbody").innerHTML = state.bayesian.doses
       .map(
-        (d, idx) => `
+        (d, i) => `
         <tr>
-          <td>${idx + 1}</td>
-          <td><input type="number" step="0.5" min="0" value="${d.time}" data-btype="dose" data-idx="${idx}" data-field="time"/></td>
-          <td><input type="number" step="250" min="0" value="${d.amount}" data-btype="dose" data-idx="${idx}" data-field="amount"/></td>
-          <td><input type="number" step="0.5" min="0.5" value="${d.duration}" data-btype="dose" data-idx="${idx}" data-field="duration"/></td>
-          <td><button type="button" class="btn-del-row" data-bdel="dose" data-idx="${idx}" title="削除">×</button></td>
+          <td><input type="number" step="0.5" min="0" value="${d.time}" data-btype="dose" data-idx="${i}" data-field="time"/></td>
+          <td><input type="number" step="250" min="0" value="${d.amount}" data-btype="dose" data-idx="${i}" data-field="amount"/></td>
+          <td><input type="number" step="0.5" min="0.5" value="${d.duration}" data-btype="dose" data-idx="${i}" data-field="duration"/></td>
+          <td><button type="button" class="btn-del" data-bdel="dose" data-idx="${i}">×</button></td>
         </tr>
       `
       )
       .join("");
 
-    // Observations table
-    const oBody = $("bayesObsTbody");
-    oBody.innerHTML = state.bayesian.obs
+    $("bayesObsTbody").innerHTML = state.bayesian.obs
       .map(
-        (o, idx) => `
+        (o, i) => `
         <tr>
-          <td>${idx + 1}</td>
-          <td><input type="text" value="${esc(o.label)}" data-btype="obs" data-idx="${idx}" data-field="label"/></td>
-          <td><input type="number" step="0.25" min="0" value="${o.time}" data-btype="obs" data-idx="${idx}" data-field="time"/></td>
-          <td><input type="number" step="0.1" min="0.1" value="${o.conc}" data-btype="obs" data-idx="${idx}" data-field="conc"/></td>
-          <td><button type="button" class="btn-del-row" data-bdel="obs" data-idx="${idx}" title="削除">×</button></td>
+          <td><input type="number" step="0.25" min="0" value="${o.time}" data-btype="obs" data-idx="${i}" data-field="time"/></td>
+          <td><input type="number" step="0.1" min="0.1" value="${o.conc}" data-btype="obs" data-idx="${i}" data-field="conc"/></td>
+          <td><button type="button" class="btn-del" data-bdel="obs" data-idx="${i}">×</button></td>
         </tr>
       `
       )
       .join("");
   }
 
-  function renderBayesianTab(metrics) {
+  function renderBayesian(metrics) {
     const model = PK.MODELS[state.bayesian.modelId] || PK.MODELS.yasuhara;
-    $("bayesModelNote").innerHTML = `<strong>${esc(model.name)}</strong>：${esc(model.description)} <span style="color:#64748b;">[${esc(model.reference)}]</span>`;
+    $("bayesModelNote").textContent = `${model.name}：${model.description}`;
 
     if (!metrics.valid) {
-      $("bayesResultArea").innerHTML = `<div class="card"><div class="alert-item alert-danger">左パネルの患者パラメータを入力してください。</div></div>`;
+      $("bayesHero").innerHTML = `<div class="hero-card tone-critical"><div class="alert-note danger">患者パラメータ（年齢・体重・SCr）を入力してください。</div></div>`;
+      $("bayesRecsPanel").innerHTML = "";
       $("bayesChartContainer").innerHTML = "";
-      $("bayesRecsCard").innerHTML = "";
+      $("bayesDetailBody").innerHTML = "";
       return;
     }
 
@@ -4262,17 +3558,15 @@ button, input, select, textarea {
     const fit = PK.bayesianFit(metrics, state.bayesian.modelId, sortedDoses, state.bayesian.obs);
     lastComputed.bayesFit = fit;
 
-    const area = $("bayesResultArea");
     if (!fit.ok) {
-      area.innerHTML = `<div class="card"><div class="alert-item alert-danger">${esc(fit.message)}</div></div>`;
+      $("bayesHero").innerHTML = `<div class="hero-card tone-critical"><div class="alert-note danger">${esc(fit.message)}</div></div>`;
+      $("bayesRecsPanel").innerHTML = "";
       $("bayesChartContainer").innerHTML = "";
-      $("bayesRecsCard").innerHTML = "";
       return;
     }
 
     const mic = Math.max(0.125, Number(state.target.mic) || 1.0);
     const lastDose = sortedDoses[sortedDoses.length - 1];
-    // Infer current maintenance tau from last two doses (or gen.tau)
     const inferredTau =
       sortedDoses.length >= 2
         ? Math.max(4, sortedDoses[sortedDoses.length - 1].time - sortedDoses[sortedDoses.length - 2].time)
@@ -4280,9 +3574,13 @@ button, input, select, textarea {
 
     const curSS = PK.steadyStateMetrics(fit.posteriorConstants, lastDose.amount, inferredTau, lastDose.duration);
     const factor90 = Math.exp(1.645 * fit.clSdLog);
-    const aucSsLow = curSS.auc24 / factor90;
-    const aucSsHigh = curSS.auc24 * factor90;
+    const aucLow = curSS.auc24 / factor90;
+    const aucHigh = curSS.auc24 * factor90;
     const aucEval = PK.classifyAUC(curSS.auc24, mic);
+
+    const recs = PK.recommendRegimens(fit.posteriorConstants, metrics, state.target.aucCenter, mic);
+    lastComputed.bayesRecs = recs;
+    const best = recs[0];
 
     const gaugeHtml = Charts.renderRangeGaugeHtml({
       value: curSS.auc24 / mic,
@@ -4290,481 +3588,331 @@ button, input, select, textarea {
       max: 900,
       low: 400,
       high: 600,
-      ciLow: aucSsLow / mic,
-      ciHigh: aucSsHigh / mic,
+      ciLow: aucLow / mic,
+      ciHigh: aucHigh / mic,
     });
 
-    // Observation fit residual table
-    const obsFitRows = fit.obsResults
-      .map(
-        (r) => `
-        <tr>
-          <td>${esc(r.label || "実測点")} (${fmt(r.time, 1)} h)</td>
-          <td><strong>${fmt(r.conc, 1)}</strong> µg/mL</td>
-          <td>${fmt(r.priorPred, 1)} µg/mL</td>
-          <td><strong>${fmt(r.postPred, 1)}</strong> µg/mL</td>
-          <td>${r.residual >= 0 ? "+" : ""}${fmt(r.residual, 2)} (${r.pctError >= 0 ? "+" : ""}${fmt(r.pctError, 1)}%)</td>
-        </tr>
-      `
-      )
-      .join("");
-
-    // Model-specific notes
-    const extraAlerts = [];
-    if (state.bayesian.modelId === "yasuhara" && metrics.crcl >= 85) {
-      extraAlerts.push("CrCl ≥ 85 mL/min です。Yasuhara 1998モデルは仕様上 CL が 3.51 L/h で頭打ちとなるため、高腎機能・過濾過（ARC）や肥満例では Goti 2018 モデルとの比較を推奨します。");
-    }
-    if (fit.obsResults.length === 1 && inferredTau >= 24) {
-      extraAlerts.push("q24h 投与での1点採血（トラフのみ）はAUC予測誤差が大きくなりやすいことが報告されています（抗菌薬TDM GL 2022）。可能であればピーク追加の2点採血を推奨します。");
-    }
-    const alertsHtml =
-      extraAlerts.length > 0
-        ? `<div class="alert-list">${extraAlerts.map((m) => `<div class="alert-item alert-info"><span>ℹ</span><span>${esc(m)}</span></div>`).join("")}</div>`
+    const noteMsg =
+      state.bayesian.modelId === "yasuhara" && metrics.crcl >= 85
+        ? `<div class="alert-note">CrCl ≥ 85 mL/min では Yasuhara モデルは CL が 3.51 L/h で上限固定になります。高腎機能・肥満例は「Goti」モデルもご確認ください。</div>`
         : "";
 
-    area.innerHTML = `
-      <div class="card">
-        <div class="status-banner tone-${aucEval.tone}">
-          <div class="banner-top">
-            <span class="banner-headline">ベイジアン推定 定常状態 AUC24/MIC = ${fmt(aucEval.ratio, 0)} （AUC24 = ${fmt(curSS.auc24, 0)} µg·h/mL）</span>
-            <span class="status-pill pill-${aucEval.tone}">${esc(aucEval.label)}</span>
+    $("bayesHero").innerHTML = `
+      <div class="hero-card tone-${aucEval.tone}">
+        <div class="hero-top">
+          <div class="hero-metric">
+            <span class="hero-kicker">ベイジアン推定 AUC24（現行継続時）</span>
+            <div class="hero-big">${fmt(curSS.auc24, 0)} <small>µg·h/mL</small></div>
           </div>
-          <div style="font-size:0.81rem;">${esc(aucEval.note)}（採血点数: ${fit.obsResults.length}点 ／ 90%予測区間: ${fmt(aucSsLow / mic, 0)}–${fmt(aucSsHigh / mic, 0)}）</div>
+          ${
+            best
+              ? `<div class="hero-rec-box">
+                  <div class="hero-rec-label">おすすめ投与レジメン</div>
+                  <div class="hero-rec-main">${best.dose} mg q${best.tau}h</div>
+                  <div class="hero-rec-sub">予測AUC ${fmt(best.auc24, 0)} / トラフ ${fmt(best.cmin, 1)}</div>
+                </div>`
+              : ""
+          }
         </div>
-
+        <div class="hero-verdict-row">
+          <span class="badge badge-${aucEval.tone}">${esc(aucEval.label)}</span>
+          <span class="hero-verdict-text">${esc(aucEval.note)}</span>
+        </div>
         ${gaugeHtml}
-        ${alertsHtml}
-
-        <div class="kpi-grid">
-          <div class="kpi-box kpi-accent">
-            <span class="kpi-label">定常状態 AUC24 (現行継続)</span>
-            <span class="kpi-val">${fmt(curSS.auc24, 0)} <small>µg·h/mL</small></span>
-            <span class="kpi-sub">90%区間: ${fmt(aucSsLow, 0)}–${fmt(aucSsHigh, 0)}</span>
-          </div>
-          <div class="kpi-box">
-            <span class="kpi-label">直近24h 実積算 AUC (${fit.evalWindow[0]}–${fit.evalWindow[1]}h)</span>
-            <span class="kpi-val">${fmt(fit.aucRecent24, 0)} <small>µg·h/mL</small></span>
-            <span class="kpi-sub">初回24h (0–24h): ${fmt(fit.auc0_24, 0)}</span>
-          </div>
-          <div class="kpi-box">
-            <span class="kpi-label">個別化 CL（母集団比）</span>
-            <span class="kpi-val">${fmt(fit.posteriorConstants.cl, 2)} <small>L/h</small></span>
-            <span class="kpi-sub">母集団 ${fmt(fit.priorConstants.cl, 2)} L/h (ηCL=${fmt(fit.eta[0], 2)})</span>
-          </div>
-          <div class="kpi-box">
-            <span class="kpi-label">個別化 Vss / 消失半減期 t1/2β</span>
-            <span class="kpi-val">${fmt(fit.posteriorConstants.tHalfBeta, 1)} <small>h</small></span>
-            <span class="kpi-sub">Vss=${fmt(fit.posteriorConstants.vss, 1)} L (母集団 ${fmt(fit.priorConstants.vss, 1)} L)</span>
-          </div>
-        </div>
-
-        <div class="field-row-2" style="margin-top:12px;">
-          <div>
-            <h3>母集団 (Prior) vs 個別化 (Posterior) PKパラメータ</h3>
-            <div class="editable-table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr><th>パラメータ</th><th>母集団 (Prior)</th><th>個別化 (MAP)</th></tr>
-                </thead>
-                <tbody>
-                  <tr><td>クリアランス CL</td><td>${fmt(fit.priorConstants.cl, 2)} L/h</td><td><strong>${fmt(fit.posteriorConstants.cl, 2)} L/h</strong></td></tr>
-                  <tr><td>分布容積 Vss (V1 / V2)</td><td>${fmt(fit.priorConstants.vss, 1)} L (${fmt(fit.priorConstants.v1, 1)}/${fmt(fit.priorConstants.v2, 1)})</td><td><strong>${fmt(fit.posteriorConstants.vss, 1)} L</strong> (${fmt(fit.posteriorConstants.v1, 1)}/${fmt(fit.posteriorConstants.v2, 1)})</td></tr>
-                  <tr><td>消失半減期 t1/2β</td><td>${fmt(fit.priorConstants.tHalfBeta, 1)} h</td><td><strong>${fmt(fit.posteriorConstants.tHalfBeta, 1)} h</strong></td></tr>
-                  <tr><td>現行定常予測 ピーク / トラフ</td><td>—</td><td><strong>${fmt(curSS.cPeak1h, 1)}</strong> (1h後) / <strong>${fmt(curSS.cmin, 1)}</strong> µg/mL</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div>
-            <h3>実測濃度への適合度（Residuals）</h3>
-            <div class="editable-table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr><th>採血点</th><th>実測値</th><th>母集団予測</th><th>MAP予測</th><th>残差</th></tr>
-                </thead>
-                <tbody>${obsFitRows}</tbody>
-              </table>
-            </div>
-          </div>
+        ${noteMsg}
+        <div class="hero-mini-stats">
+          <span>CL: <strong>${fmt(fit.posteriorConstants.cl, 2)} L/h</strong></span>
+          <span>Vss: <strong>${fmt(fit.posteriorConstants.vss, 1)} L</strong></span>
+          <span>半減期: <strong>${fmt(fit.posteriorConstants.tHalfBeta, 1)} h</strong></span>
+          <span>予測トラフ: <strong>${fmt(curSS.cmin, 1)} µg/mL</strong></span>
         </div>
       </div>
     `;
 
-    // Recommendations based on posterior PK
-    const recs = PK.recommendRegimens(fit.posteriorConstants, metrics, state.target.aucCenter, mic);
-    lastComputed.bayesRecs = recs;
-
+    // Top 3 Recommendation Cards (clickable to simulate)
     const nextCfg = state.bayesian.next;
+    const top3 = recs.slice(0, 3);
+    $("bayesRecsPanel").innerHTML = `
+      <div class="recs-head">
+        <h3>推奨レジメン候補（上位3案）</h3>
+        <span>クリックで下のグラフに反映</span>
+      </div>
+      <div class="rec-cards-3">
+        ${top3
+          .map((r, i) => {
+            const isSel = r.dose === nextCfg.dose && r.tau === nextCfg.tau;
+            return `
+              <button type="button" class="rec-card ${isSel ? "selected" : ""}" data-apply-bayes-dose="${r.dose}" data-apply-bayes-tau="${r.tau}" data-apply-bayes-dur="${r.duration}">
+                <div class="rec-card-top">
+                  <span class="rec-dose">${r.dose} mg q${r.tau}h</span>
+                  ${i === 0 ? '<span class="badge badge-optimal">第1推奨</span>' : ""}
+                </div>
+                <div class="rec-meta">予測AUC24: <strong>${fmt(r.auc24, 0)}</strong></div>
+                <div class="rec-meta">予測トラフ: <strong>${fmt(r.cmin, 1)} µg/mL</strong>（点滴${r.duration}h）</div>
+              </button>
+            `;
+          })
+          .join("")}
+      </div>
+    `;
+
+    // Next simulation summary + chart
     const nextSS = PK.steadyStateMetrics(fit.posteriorConstants, nextCfg.dose, nextCfg.tau, nextCfg.duration);
     const nextEval = PK.classifyAUC(nextSS.auc24, mic);
-
     $("bayesNextSummary").innerHTML = `
-      <div>
-        <strong>変更後シミュレーション：${nextCfg.dose} mg q${nextCfg.tau}h（点滴 ${nextCfg.duration}h${nextCfg.holdExtra > 0 ? ` / 追加休薬 +${nextCfg.holdExtra}h` : ""}）</strong>
-        <span style="margin-left:10px;color:#334155;">定常 AUC24 = <strong>${fmt(nextSS.auc24, 0)}</strong> (AUC/MIC ${fmt(nextEval.ratio, 0)}) ・ 予測ピーク(終了1h後) = <strong>${fmt(nextSS.cPeak1h, 1)}</strong> ・ 予測トラフ = <strong>${fmt(nextSS.cmin, 1)}</strong> µg/mL</span>
-      </div>
-      <span class="status-pill pill-${nextEval.tone}">${esc(nextEval.label)}</span>
+      <span>変更後（${nextCfg.dose} mg q${nextCfg.tau}h${nextCfg.holdExtra > 0 ? ` / 休薬+${nextCfg.holdExtra}h` : ""}）：定常 AUC24 <strong>${fmt(nextSS.auc24, 0)}</strong> ・ トラフ <strong>${fmt(nextSS.cmin, 1)}</strong> µg/mL</span>
+      <span class="badge badge-${nextEval.tone}">${esc(nextEval.label)}</span>
     `;
 
-    // Build combined timeline: historical doses + future regimen doses
     const changeStart = lastDose.time + inferredTau + Math.max(0, Number(nextCfg.holdExtra) || 0);
-    const tMax = Math.max(changeStart + Math.max(48, nextCfg.tau * 4), 84);
+    const tMax = Math.max(changeStart + Math.max(48, nextCfg.tau * 3), 84);
     const futureDoses = [];
     for (let t = changeStart; t < tMax; t += nextCfg.tau) {
       futureDoses.push({ time: t, amount: nextCfg.dose, duration: nextCfg.duration });
     }
     const combinedDoses = sortedDoses.concat(futureDoses);
-
     const priorCurve = PK.generateCurve(fit.priorConstants, sortedDoses, 0, Math.min(tMax, changeStart + 12));
     const postHistCurve = PK.generateCurve(fit.posteriorConstants, sortedDoses, 0, changeStart);
-    const postFullCurve = PK.generateCurve(fit.posteriorConstants, combinedDoses, 0, tMax);
-    const postFutureOnly = postFullCurve.filter((pt) => pt.t >= changeStart - 0.01);
+    const postFutureOnly = PK.generateCurve(fit.posteriorConstants, combinedDoses, 0, tMax).filter((pt) => pt.t >= changeStart - 0.01);
 
     Charts.renderConcChart($("bayesChartContainer"), {
-      title: `ベイジアン血中濃度推移シミュレーション（${model.shortName}）`,
+      title: "",
       tMin: 0,
       tMax,
       curves: [
-        { id: "prior", label: "母集団予測 (Prior)", color: "#94a3b8", dashed: true, width: 1.8, points: priorCurve },
-        { id: "post", label: "個別化MAP (現行歴)", color: "#0f62fe", width: 2.6, points: postHistCurve },
-        { id: "future", label: `変更後 (${nextCfg.dose}mg q${nextCfg.tau}h)`, color: "#16a34a", width: 2.5, points: postFutureOnly },
+        { id: "prior", label: "母集団予測", color: "#94a3b8", dashed: true, width: 1.6, points: priorCurve },
+        { id: "post", label: "個別化MAP", color: "#1d4ed8", width: 2.5, points: postHistCurve },
+        { id: "future", label: `変更後 (${nextCfg.dose}mg q${nextCfg.tau}h)`, color: "#16a34a", width: 2.4, points: postFutureOnly },
       ],
-      aucHighlight: {
-        curveId: "post",
-        tStart: fit.evalWindow[0],
-        tEnd: fit.evalWindow[1],
-        label: `直近24h AUC (${fmt(fit.aucRecent24, 0)})`,
-      },
-      verticalMarkers: [{ time: changeStart, label: `変更開始 (${fmt(changeStart, 0)}h)`, color: "#0f766e" }],
+      verticalMarkers: [{ time: changeStart, label: "変更開始", color: "#0f766e" }],
       observations: fit.obsResults,
       targetTroughLow: 10,
       targetTroughHigh: 15,
       warnLine: 20,
-      height: 315,
+      height: 250,
     });
 
-    // Recommendations table card (click row to apply to simulator)
-    const recRows = recs
-      .map((r, idx) => {
-        const selected = r.dose === nextCfg.dose && r.tau === nextCfg.tau;
-        return `
-          <tr class="rec-row-clickable ${selected ? "rec-row-selected" : ""}" data-apply-bayes-dose="${r.dose}" data-apply-bayes-tau="${r.tau}" data-apply-bayes-dur="${r.duration}">
-            <td><strong>${r.dose} mg q${r.tau}h</strong> ${idx === 0 ? '<span class="status-pill pill-optimal">第1推奨</span>' : ""}<br><small style="color:#64748b">点滴 ${r.duration}h / 1日 ${fmt(r.dailyDose, 0)} mg</small></td>
-            <td><strong>${fmt(r.auc24, 0)}</strong> µg·h/mL</td>
-            <td><strong>${fmt(r.aucMic, 0)}</strong></td>
-            <td>${fmt(r.cPeak1h, 1)} µg/mL</td>
-            <td><strong>${fmt(r.cmin, 1)}</strong> µg/mL</td>
-            <td><span class="status-pill pill-${r.statusTone}">${esc(r.status)}</span></td>
-          </tr>
-        `;
-      })
-      .join("");
-
-    $("bayesRecsCard").innerHTML = `
-      <div class="card-head">
-        <div>
-          <h3>個別化PKに基づく推奨投与レジメン候補（クリックでシミュレーション反映）</h3>
-          <p class="card-desc">目標 AUC24/MIC = 400–600（中心 ${state.target.aucCenter}）および安全なトラフ値を満たす 250 mg 単位の実用候補です。</p>
-        </div>
+    // Folded detail body
+    $("bayesDetailBody").innerHTML = `
+      <div class="table-wrap" style="margin-bottom:10px;">
+        <table class="clean-table">
+          <thead><tr><th>パラメータ</th><th>母集団 (Prior)</th><th>個別化 (MAP)</th></tr></thead>
+          <tbody>
+            <tr><td>クリアランス CL</td><td>${fmt(fit.priorConstants.cl, 2)} L/h</td><td><strong>${fmt(fit.posteriorConstants.cl, 2)} L/h</strong></td></tr>
+            <tr><td>分布容積 Vss (V1 / V2)</td><td>${fmt(fit.priorConstants.vss, 1)} L (${fmt(fit.priorConstants.v1, 1)}/${fmt(fit.priorConstants.v2, 1)})</td><td><strong>${fmt(fit.posteriorConstants.vss, 1)} L</strong> (${fmt(fit.posteriorConstants.v1, 1)}/${fmt(fit.posteriorConstants.v2, 1)})</td></tr>
+            <tr><td>消失半減期 t1/2β</td><td>${fmt(fit.priorConstants.tHalfBeta, 1)} h</td><td><strong>${fmt(fit.posteriorConstants.tHalfBeta, 1)} h</strong></td></tr>
+            <tr><td>AUC24（90%予測区間）</td><td>—</td><td><strong>${fmt(curSS.auc24, 0)}</strong>（${fmt(aucLow, 0)}–${fmt(aucHigh, 0)}）</td></tr>
+            <tr><td>直近24h 実積算 AUC</td><td>—</td><td><strong>${fmt(fit.aucRecent24, 0)} µg·h/mL</strong></td></tr>
+          </tbody>
+        </table>
       </div>
-      <div class="editable-table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>レジメン候補</th>
-              <th>予測 定常AUC24</th>
-              <th>AUC24/MIC</th>
-              <th>予測ピーク (1h後)</th>
-              <th>予測トラフ</th>
-              <th>判定</th>
-            </tr>
-          </thead>
-          <tbody>${recRows}</tbody>
+      <div class="table-wrap">
+        <table class="clean-table">
+          <thead><tr><th>採血点</th><th>実測値</th><th>母集団予測</th><th>MAP予測</th><th>誤差</th></tr></thead>
+          <tbody>
+            ${fit.obsResults
+              .map(
+                (r) => `<tr>
+                  <td>${esc(r.label || "採血")} (${fmt(r.time, 1)}h)</td>
+                  <td><strong>${fmt(r.conc, 1)}</strong></td>
+                  <td>${fmt(r.priorPred, 1)}</td>
+                  <td><strong>${fmt(r.postPred, 1)}</strong></td>
+                  <td>${r.residual >= 0 ? "+" : ""}${fmt(r.residual, 2)}</td>
+                </tr>`
+              )
+              .join("")}
+          </tbody>
         </table>
       </div>
     `;
   }
 
   // =========================================================================
-  // Tab 3: Two-Point First-Order Kinetics Rendering
+  // Tab 3: Two-Point First-Order
   // =========================================================================
 
-  function renderTwoPointTab(metrics) {
+  function renderTwoPoint(metrics) {
     const tp = state.twopoint;
     const res = PK.calcTwoPointFirstOrder(tp);
     lastComputed.tpRes = res;
 
-    const area = $("twoPointResultArea");
     if (!res.ok) {
-      area.innerHTML = `<div class="card"><div class="alert-item alert-danger">${esc(res.error)}</div></div>`;
+      $("twoPointHero").innerHTML = `<div class="hero-card tone-critical"><div class="alert-note danger">${esc(res.error)}</div></div>`;
+      $("twoPointRecsPanel").innerHTML = "";
       $("tpNewSummary").innerHTML = "";
       $("twoPointChartContainer").innerHTML = "";
-      $("twoPointRecsCard").innerHTML = "";
+      $("tpFormulaBody").innerHTML = "";
       return;
     }
 
     const mic = Math.max(0.125, Number(state.target.mic) || 1.0);
     const aucPrimary = tp.mode === "non_ss" ? res.auc24SteadyStateExact : res.auc24Trap;
     const aucEval = PK.classifyAUC(aucPrimary, mic);
-    const gaugeHtml = Charts.renderRangeGaugeHtml({
-      value: aucPrimary / mic,
-      min: 0,
-      max: 900,
-      low: 400,
-      high: 600,
-    });
+    const recs = PK.recommendRegimens(res.params1Comp, metrics, state.target.aucCenter, mic);
+    lastComputed.tpRecs = recs;
+    const best = recs[0];
 
-    const warningsHtml =
-      res.warnings.length > 0
-        ? `<div class="alert-list">${res.warnings.map((w) => `<div class="alert-item"><span>⚠</span><span>${esc(w)}</span></div>`).join("")}</div>`
-        : "";
+    const gaugeHtml = Charts.renderRangeGaugeHtml({ value: aucPrimary / mic, min: 0, max: 900, low: 400, high: 600 });
+    const warnHtml = res.warnings.length ? `<div class="alert-note">${esc(res.warnings[0])}</div>` : "";
 
-    const vdPerKg = metrics && metrics.valid ? `${fmt(res.vd / metrics.tbw, 2)} L/kg` : "";
-
-    area.innerHTML = `
-      <div class="card">
-        <div class="status-banner tone-${aucEval.tone}">
-          <div class="banner-top">
-            <span class="banner-headline">2点採血 一次速度論式：${tp.mode === "non_ss" ? "定常状態予測 " : ""}AUC24 = ${fmt(aucPrimary, 0)} µg·h/mL（AUC24/MIC = ${fmt(aucEval.ratio, 0)}）</span>
-            <span class="status-pill pill-${aucEval.tone}">${esc(aucEval.label)}</span>
+    $("twoPointHero").innerHTML = `
+      <div class="hero-card tone-${aucEval.tone}">
+        <div class="hero-top">
+          <div class="hero-metric">
+            <span class="hero-kicker">2点一次速度論 AUC24（対数台形法）</span>
+            <div class="hero-big">${fmt(aucPrimary, 0)} <small>µg·h/mL</small></div>
           </div>
-          <div style="font-size:0.81rem;">${esc(aucEval.note)}${tp.mode === "non_ss" ? `（今回投与間隔の対数台形AUC24換算値: ${fmt(res.auc24Trap, 0)} µg·h/mL）` : `（厳密1-comp積分 DailyDose/CL = ${fmt(res.auc24SteadyStateExact, 0)} µg·h/mL）`}</div>
+          ${
+            best
+              ? `<div class="hero-rec-box">
+                  <div class="hero-rec-label">おすすめ投与レジメン</div>
+                  <div class="hero-rec-main">${best.dose} mg q${best.tau}h</div>
+                  <div class="hero-rec-sub">予測AUC ${fmt(best.auc24, 0)} / トラフ ${fmt(best.cmin, 1)}</div>
+                </div>`
+              : ""
+          }
         </div>
-
+        <div class="hero-verdict-row">
+          <span class="badge badge-${aucEval.tone}">${esc(aucEval.label)}</span>
+          <span class="hero-verdict-text">${esc(aucEval.note)}</span>
+        </div>
         ${gaugeHtml}
-        ${warningsHtml}
-
-        <div class="kpi-grid">
-          <div class="kpi-box kpi-accent">
-            <span class="kpi-label">AUC24（対数台形法・Pai 2014）</span>
-            <span class="kpi-val">${fmt(res.auc24Trap, 0)} <small>µg·h/mL</small></span>
-            <span class="kpi-sub">1回あたり AUCτ = ${fmt(res.aucTauTrap, 0)} (点滴 ${fmt(res.aucInfTrap, 0)} + 消失 ${fmt(res.aucElim, 0)})</span>
-          </div>
-          <div class="kpi-box">
-            <span class="kpi-label">AUC24（厳密積分 DailyDose/CL）</span>
-            <span class="kpi-val">${fmt(res.auc24SteadyStateExact, 0)} <small>µg·h/mL</small></span>
-            <span class="kpi-sub">定常予測 Cmax=${fmt(res.cmaxSteadyState, 1)} / Cmin=${fmt(res.cminSteadyState, 1)}</span>
-          </div>
-          <div class="kpi-box">
-            <span class="kpi-label">消失速度定数 ke / 半減期 t1/2</span>
-            <span class="kpi-val">${fmt(res.tHalf, 1)} <small>h</small></span>
-            <span class="kpi-sub">ke = ${fmt(res.ke, 4)} h⁻¹ (Δt = ${fmt(res.dt, 2)} h)</span>
-          </div>
-          <div class="kpi-box">
-            <span class="kpi-label">分布容積 Vd / クリアランス CL</span>
-            <span class="kpi-val">${fmt(res.cl, 2)} <small>L/h</small></span>
-            <span class="kpi-sub">Vd = ${fmt(res.vd, 1)} L ${vdPerKg ? `(${vdPerKg})` : ""}</span>
-          </div>
-        </div>
-
-        <h3 style="margin-top:12px;">一次速度論式 算出ステップ（透明性・検算用）</h3>
-        <div class="formula-steps-grid">
-          <div class="formula-step">
-            <div class="formula-step-num">Step 1. 消失速度定数 (ke) と半減期 (t1/2)</div>
-            <div class="formula-expr">ke = ln(${fmt(res.c1, 1)} / ${fmt(res.c2, 1)}) / (${fmt(res.t2, 2)} - ${fmt(res.t1, 2)})</div>
-            <div class="formula-res">ke = ${fmt(res.ke, 4)} h⁻¹　/　t1/2 = ln(2)/ke = ${fmt(res.tHalf, 1)} h</div>
-          </div>
-          <div class="formula-step">
-            <div class="formula-step-num">Step 2. 真ピーク (Cmax) ＆ 真トラフ (Cmin) 外挿</div>
-            <div class="formula-expr">Cmax = ${fmt(res.c1, 1)} × exp(${fmt(res.ke, 4)}×${fmt(res.t1 - res.duration, 2)}) ｜ Cmin = ${fmt(res.c2, 1)} × exp(-${fmt(res.ke, 4)}×${fmt(res.tau - res.t2, 2)})</div>
-            <div class="formula-res">Cmax = ${fmt(res.cmax, 1)} µg/mL　/　Cmin = ${fmt(res.cmin, 1)} µg/mL</div>
-          </div>
-          <div class="formula-step">
-            <div class="formula-step-num">Step 3. Sawchuk-Zaske 分布容積 (Vd) ＆ CL</div>
-            <div class="formula-expr">Vd = [D/(T·ke)] · (1 - e^-keT) / (Cmax - C0·e^-keT)</div>
-            <div class="formula-res">Vd = ${fmt(res.vd, 1)} L　/　CL = ke × Vd = ${fmt(res.cl, 2)} L/h</div>
-          </div>
-          <div class="formula-step">
-            <div class="formula-step-num">Step 4. 対数台形法 AUC24（Linear-Log Trapezoidal）</div>
-            <div class="formula-expr">AUCτ = [(${fmt(res.c0, 1)}+${fmt(res.cmax, 1)})/2]·${res.duration} + (${fmt(res.cmax, 1)}-${fmt(res.cmin, 1)})/${fmt(res.ke, 4)}</div>
-            <div class="formula-res">AUC24 = ${fmt(res.aucTauTrap, 1)} × (24/${res.tau}) = ${fmt(res.auc24Trap, 0)} µg·h/mL</div>
-          </div>
+        ${warnHtml}
+        <div class="hero-mini-stats">
+          <span>CL: <strong>${fmt(res.cl, 2)} L/h</strong></span>
+          <span>Vd: <strong>${fmt(res.vd, 1)} L</strong></span>
+          <span>半減期: <strong>${fmt(res.tHalf, 1)} h</strong></span>
+          <span>外挿Cmax/Cmin: <strong>${fmt(res.cmax, 1)} / ${fmt(res.cmin, 1)}</strong></span>
         </div>
       </div>
     `;
 
-    // New regimen comparison simulation using patient's 1-comp parameters
+    // Top 3 Recommendation Cards
+    const top3 = recs.slice(0, 3);
+    $("twoPointRecsPanel").innerHTML = `
+      <div class="recs-head">
+        <h3>推奨レジメン候補（上位3案）</h3>
+        <span>クリックで下のグラフに反映</span>
+      </div>
+      <div class="rec-cards-3">
+        ${top3
+          .map((r, i) => {
+            const isSel = r.dose === tp.newDose && r.tau === tp.newTau;
+            return `
+              <button type="button" class="rec-card ${isSel ? "selected" : ""}" data-apply-tp-dose="${r.dose}" data-apply-tp-tau="${r.tau}" data-apply-tp-dur="${r.duration}">
+                <div class="rec-card-top">
+                  <span class="rec-dose">${r.dose} mg q${r.tau}h</span>
+                  ${i === 0 ? '<span class="badge badge-optimal">第1推奨</span>' : ""}
+                </div>
+                <div class="rec-meta">予測AUC24: <strong>${fmt(r.auc24, 0)}</strong></div>
+                <div class="rec-meta">予測トラフ: <strong>${fmt(r.cmin, 1)} µg/mL</strong>（点滴${r.duration}h）</div>
+              </button>
+            `;
+          })
+          .join("")}
+      </div>
+    `;
+
+    // Comparison bar + chart
     const newSS = PK.steadyStateMetrics(res.params1Comp, tp.newDose, tp.newTau, tp.newDur);
     const newEval = PK.classifyAUC(newSS.auc24, mic);
     $("tpNewSummary").innerHTML = `
-      <div>
-        <strong>変更後シミュレーション：${tp.newDose} mg q${tp.newTau}h（点滴 ${tp.newDur}h）</strong>
-        <span style="margin-left:10px;color:#334155;">定常 AUC24 = <strong>${fmt(newSS.auc24, 0)}</strong> (AUC/MIC ${fmt(newEval.ratio, 0)}) ・ 予測Cmax = <strong>${fmt(newSS.cmax, 1)}</strong> ・ 予測トラフ = <strong>${fmt(newSS.cmin, 1)}</strong> µg/mL</span>
-      </div>
-      <span class="status-pill pill-${newEval.tone}">${esc(newEval.label)}</span>
+      <span>比較案（${tp.newDose} mg q${tp.newTau}h）：定常 AUC24 <strong>${fmt(newSS.auc24, 0)}</strong> ・ Cmax <strong>${fmt(newSS.cmax, 1)}</strong> ・ トラフ <strong>${fmt(newSS.cmin, 1)}</strong> µg/mL</span>
+      <span class="badge badge-${newEval.tone}">${esc(newEval.label)}</span>
     `;
 
-    // Render 1-compartment concentration-time chart over 2 dosing intervals (steady state or first-dose)
     const chartSpan = Math.max(24, Math.max(res.tau, tp.newTau) * 2);
-    // Construct steady-state curve by running enough prior doses and taking the final window
     const preN = tp.mode === "non_ss" ? 0 : Math.max(8, Math.ceil((res.tHalf * 6) / res.tau));
     const curDosesAll = PK.buildRegimenDoses({ dose: res.dose, tau: res.tau, duration: res.duration, numDoses: preN + Math.ceil(chartSpan / res.tau) + 1, startTime: -preN * res.tau });
-    const curCurve = PK.generateCurve(res.params1Comp, curDosesAll, 0, chartSpan);
-
-    const curves = [{ id: "tpCur", label: `現行 (${res.dose}mg q${res.tau}h)`, color: "#0f62fe", width: 2.6, points: curCurve }];
-    if (tp.newDose !== res.dose || tp.newTau !== res.tau || tp.newDur !== res.duration) {
+    const curves = [{ id: "tpCur", label: `現行 (${res.dose}mg q${res.tau}h)`, color: "#1d4ed8", width: 2.5, points: PK.generateCurve(res.params1Comp, curDosesAll, 0, chartSpan) }];
+    if (tp.newDose !== res.dose || tp.newTau !== res.tau) {
       const preNew = Math.max(8, Math.ceil((res.tHalf * 6) / tp.newTau));
       const newDosesAll = PK.buildRegimenDoses({ dose: tp.newDose, tau: tp.newTau, duration: tp.newDur, numDoses: preNew + Math.ceil(chartSpan / tp.newTau) + 1, startTime: -preNew * tp.newTau });
-      curves.push({
-        id: "tpNew",
-        label: `変更案 (${tp.newDose}mg q${tp.newTau}h)`,
-        color: "#16a34a",
-        dashed: true,
-        width: 2.4,
-        points: PK.generateCurve(res.params1Comp, newDosesAll, 0, chartSpan),
-      });
+      curves.push({ id: "tpNew", label: `比較案 (${tp.newDose}mg q${tp.newTau}h)`, color: "#16a34a", dashed: true, width: 2.3, points: PK.generateCurve(res.params1Comp, newDosesAll, 0, chartSpan) });
     }
 
     Charts.renderConcChart($("twoPointChartContainer"), {
-      title: `一次速度論 1-コンパートメント濃度推移（ke=${fmt(res.ke, 4)}, Vd=${fmt(res.vd, 1)}L）`,
+      title: "",
       tMin: 0,
       tMax: chartSpan,
       curves,
-      aucHighlight: { curveId: "tpCur", tStart: 0, tEnd: Math.min(24, chartSpan), label: `評価AUC (0–${Math.min(24, chartSpan)}h)` },
       observations: [
-        { time: res.t1, conc: res.c1, label: "実測C1" },
-        { time: res.t2, conc: res.c2, label: "実測C2" },
+        { time: res.t1, conc: res.c1, label: "C1" },
+        { time: res.t2, conc: res.c2, label: "C2" },
       ],
       targetTroughLow: 10,
       targetTroughHigh: 15,
       warnLine: 20,
-      height: 300,
+      height: 245,
     });
 
-    // Recommendations table
-    const recs = PK.recommendRegimens(res.params1Comp, metrics, state.target.aucCenter, mic);
-    lastComputed.tpRecs = recs;
-
-    const recRows = recs
-      .map((r, idx) => {
-        const selected = r.dose === tp.newDose && r.tau === tp.newTau;
-        return `
-          <tr class="rec-row-clickable ${selected ? "rec-row-selected" : ""}" data-apply-tp-dose="${r.dose}" data-apply-tp-tau="${r.tau}" data-apply-tp-dur="${r.duration}">
-            <td><strong>${r.dose} mg q${r.tau}h</strong> ${idx === 0 ? '<span class="status-pill pill-optimal">第1推奨</span>' : ""}<br><small style="color:#64748b">点滴 ${r.duration}h / 1日 ${fmt(r.dailyDose, 0)} mg</small></td>
-            <td><strong>${fmt(r.auc24, 0)}</strong> µg·h/mL</td>
-            <td><strong>${fmt(r.aucMic, 0)}</strong></td>
-            <td>${fmt(r.cmax, 1)} µg/mL</td>
-            <td><strong>${fmt(r.cmin, 1)}</strong> µg/mL</td>
-            <td><span class="status-pill pill-${r.statusTone}">${esc(r.status)}</span></td>
-          </tr>
-        `;
-      })
-      .join("");
-
-    $("twoPointRecsCard").innerHTML = `
-      <div class="card-head">
-        <div>
-          <h3>一次速度論パラメータに基づく新レジメン候補（クリックで比較反映）</h3>
-          <p class="card-desc">患者固有の CL = ${fmt(res.cl, 2)} L/h・Vd = ${fmt(res.vd, 1)} L から算出した定常状態予測です。</p>
+    // Folded formula breakdown
+    $("tpFormulaBody").innerHTML = `
+      <div class="formula-list">
+        <div class="formula-card">
+          <strong>1. 消失速度定数 ke・半減期 t1/2</strong>
+          <code>ke = ln(${fmt(res.c1, 1)} / ${fmt(res.c2, 1)}) / ${fmt(res.dt, 2)} = ${fmt(res.ke, 4)} h⁻¹</code>
+          t1/2 = ln(2) / ke = <strong>${fmt(res.tHalf, 1)} h</strong>
         </div>
-      </div>
-      <div class="editable-table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>レジメン候補</th>
-              <th>予測 定常AUC24</th>
-              <th>AUC24/MIC</th>
-              <th>予測Cmax</th>
-              <th>予測トラフ</th>
-              <th>判定</th>
-            </tr>
-          </thead>
-          <tbody>${recRows}</tbody>
-        </table>
+        <div class="formula-card">
+          <strong>2. 外挿ピーク Cmax・トラフ Cmin</strong>
+          <code>Cmax = ${fmt(res.c1, 1)}·e^(ke×${fmt(res.t1 - res.duration, 2)}) = ${fmt(res.cmax, 1)}</code>
+          Cmin = ${fmt(res.c2, 1)}·e^(-ke×${fmt(res.tau - res.t2, 2)}) = <strong>${fmt(res.cmin, 1)} µg/mL</strong>
+        </div>
+        <div class="formula-card">
+          <strong>3. Sawchuk-Zaske 分布容積 Vd・CL</strong>
+          <code>Vd = [D/(T·ke)]·(1-e^-keT)/(Cmax-C0·e^-keT)</code>
+          Vd = <strong>${fmt(res.vd, 1)} L</strong> ／ CL = ke×Vd = <strong>${fmt(res.cl, 2)} L/h</strong>
+        </div>
+        <div class="formula-card">
+          <strong>4. AUC24（対数台形法 vs 厳密積分）</strong>
+          <code>対数台形 AUCτ = ${fmt(res.aucInfTrap, 0)} + ${fmt(res.aucElim, 0)} = ${fmt(res.aucTauTrap, 0)}</code>
+          対数台形: <strong>${fmt(res.auc24Trap, 0)}</strong> ／ 厳密(DailyDose/CL): <strong>${fmt(res.auc24SteadyStateExact, 0)} µg·h/mL</strong>
+        </div>
       </div>
     `;
   }
 
   // =========================================================================
-  // Tab 4: Cross-Method Comparison & EMR Report
+  // Modals: 3-Method Comparison & EMR Report
   // =========================================================================
 
-  function renderCompareTab(metrics) {
+  function renderCompareModal() {
     const tr = lastComputed.troughRes;
     const by = lastComputed.bayesFit;
     const tp = lastComputed.tpRes;
-    const mic = Math.max(0.125, Number(state.target.mic) || 1.0);
-
     const byRec = lastComputed.bayesRecs[0];
     const tpRec = lastComputed.tpRecs[0];
-    const trRec = tr && tr.ok && tr.candidates[0] ? tr.candidates[0] : null;
+    const trRec = tr && tr.ok ? tr.candidates[0] : null;
 
-    let byCurAuc = "—", byTrough = "—";
+    let byCurAuc = "—";
     if (by && by.ok && state.bayesian.doses.length > 0) {
       const ld = state.bayesian.doses[state.bayesian.doses.length - 1];
-      const tau = state.bayesian.doses.length >= 2
-        ? Math.max(4, state.bayesian.doses[state.bayesian.doses.length - 1].time - state.bayesian.doses[state.bayesian.doses.length - 2].time)
-        : state.bayesian.gen.tau;
-      const ss = PK.steadyStateMetrics(by.posteriorConstants, ld.amount, tau, ld.duration);
-      byCurAuc = `${fmt(ss.auc24, 0)} µg·h/mL`;
-      byTrough = `${fmt(ss.cmin, 1)} µg/mL`;
+      const tau = state.bayesian.doses.length >= 2 ? Math.max(4, ld.time - state.bayesian.doses[state.bayesian.doses.length - 2].time) : state.bayesian.gen.tau;
+      byCurAuc = fmt(PK.steadyStateMetrics(by.posteriorConstants, ld.amount, tau, ld.duration).auc24, 0) + " µg·h/mL";
     }
 
     $("compareTableContainer").innerHTML = `
-      <div class="editable-table-wrap">
-        <table class="data-table">
+      <div class="table-wrap">
+        <table class="clean-table">
           <thead>
-            <tr>
-              <th>比較項目</th>
-              <th>① トラフ値ガイド法</th>
-              <th>② ベイジアン解析ソフト</th>
-              <th>③ 2点採血・一次速度論式</th>
-            </tr>
+            <tr><th>項目</th><th>① トラフ値</th><th>② ベイジアン</th><th>③ 2点一次速度論</th></tr>
           </thead>
           <tbody>
-            <tr>
-              <td><strong>使用モデル / 原理</strong></td>
-              <td>定常状態トラフ評価 ＋ 線形比例式</td>
-              <td>${by && by.ok ? esc(by.modelName) : "未解析"}（MAP推定・${by && by.ok ? by.obsResults.length : 0}点）</td>
-              <td>1-comp Sawchuk-Zaske ＋ 対数台形法</td>
-            </tr>
-            <tr>
-              <td><strong>推定 CL (L/h)</strong></td>
-              <td>${tr && tr.ok && tr.bayesEst ? fmt(tr.bayesEst.cl, 2) + " (参考)" : "—"}</td>
-              <td><strong>${by && by.ok ? fmt(by.posteriorConstants.cl, 2) : "—"}</strong></td>
-              <td><strong>${tp && tp.ok ? fmt(tp.cl, 2) : "—"}</strong></td>
-            </tr>
-            <tr>
-              <td><strong>推定 分布容積 Vss / Vd (L)</strong></td>
-              <td>—</td>
-              <td><strong>${by && by.ok ? fmt(by.posteriorConstants.vss, 1) : "—"}</strong></td>
-              <td><strong>${tp && tp.ok ? fmt(tp.vd, 1) : "—"}</strong></td>
-            </tr>
-            <tr>
-              <td><strong>推定 半減期 t1/2 (h)</strong></td>
-              <td>${tr && tr.ok ? fmt(tr.tHalfEst, 1) : "—"}</td>
-              <td><strong>${by && by.ok ? fmt(by.posteriorConstants.tHalfBeta, 1) : "—"}</strong></td>
-              <td><strong>${tp && tp.ok ? fmt(tp.tHalf, 1) : "—"}</strong></td>
-            </tr>
-            <tr>
-              <td><strong>現行推定 AUC24</strong></td>
-              <td>${tr && tr.ok && tr.bayesEst ? fmt(tr.bayesEst.auc24, 0) + " (参考幅 " + fmt(tr.bayesEst.auc24Low, 0) + "–" + fmt(tr.bayesEst.auc24High, 0) + ")" : "—"}</td>
-              <td><strong>${byCurAuc}</strong></td>
-              <td><strong>${tp && tp.ok ? fmt(tp.auc24Trap, 0) + " µg·h/mL" : "—"}</strong> (厳密 ${tp && tp.ok ? fmt(tp.auc24SteadyStateExact, 0) : "—"})</td>
-            </tr>
-            <tr>
-              <td><strong>実測 / 予測トラフ</strong></td>
-              <td>実測 <strong>${tr && tr.ok ? fmt(tr.measured, 1) : "—"}</strong> µg/mL</td>
-              <td>定常予測 ${byTrough}</td>
-              <td>外挿Cmin <strong>${tp && tp.ok ? fmt(tp.cmin, 1) : "—"}</strong> µg/mL</td>
-            </tr>
-            <tr>
-              <td><strong>第1推奨レジメン</strong></td>
-              <td>${trRec ? `<strong>${trRec.dose} mg q${trRec.tau}h</strong>` : "—"}</td>
-              <td>${byRec ? `<strong>${byRec.dose} mg q${byRec.tau}h</strong> (AUC ${fmt(byRec.auc24, 0)} / Tr ${fmt(byRec.cmin, 1)})` : "—"}</td>
-              <td>${tpRec ? `<strong>${tpRec.dose} mg q${tpRec.tau}h</strong> (AUC ${fmt(tpRec.auc24, 0)} / Tr ${fmt(tpRec.cmin, 1)})` : "—"}</td>
-            </tr>
+            <tr><td>CL (L/h)</td><td>${tr && tr.ok && tr.bayesEst ? fmt(tr.bayesEst.cl, 2) + " (参考)" : "—"}</td><td><strong>${by && by.ok ? fmt(by.posteriorConstants.cl, 2) : "—"}</strong></td><td><strong>${tp && tp.ok ? fmt(tp.cl, 2) : "—"}</strong></td></tr>
+            <tr><td>Vd / Vss (L)</td><td>—</td><td><strong>${by && by.ok ? fmt(by.posteriorConstants.vss, 1) : "—"}</strong></td><td><strong>${tp && tp.ok ? fmt(tp.vd, 1) : "—"}</strong></td></tr>
+            <tr><td>半減期 t1/2 (h)</td><td>${tr && tr.ok ? fmt(tr.tHalfEst, 1) : "—"}</td><td><strong>${by && by.ok ? fmt(by.posteriorConstants.tHalfBeta, 1) : "—"}</strong></td><td><strong>${tp && tp.ok ? fmt(tp.tHalf, 1) : "—"}</strong></td></tr>
+            <tr><td>推定 AUC24</td><td>${tr && tr.ok && tr.bayesEst ? fmt(tr.bayesEst.auc24, 0) + " (参考)" : "—"}</td><td><strong>${byCurAuc}</strong></td><td><strong>${tp && tp.ok ? fmt(tp.auc24Trap, 0) + " µg·h/mL" : "—"}</strong></td></tr>
+            <tr><td>第1推奨</td><td>${trRec ? `<strong>${trRec.dose}mg q${trRec.tau}h</strong>` : "—"}</td><td>${byRec ? `<strong>${byRec.dose}mg q${byRec.tau}h</strong>` : "—"}</td><td>${tpRec ? `<strong>${tpRec.dose}mg q${tpRec.tau}h</strong>` : "—"}</td></tr>
           </tbody>
         </table>
       </div>
     `;
-
-    $("reportTextarea").value = buildEmrReport(metrics, mic);
   }
 
-  function buildEmrReport(metrics, mic) {
+  function buildReportText() {
+    const metrics = lastComputed.metrics;
+    const mic = Math.max(0.125, Number(state.target.mic) || 1.0);
     const p = state.patient;
     const tr = lastComputed.troughRes;
     const by = lastComputed.bayesFit;
@@ -4774,106 +3922,53 @@ button, input, select, textarea {
     const sexJa = p.sex === "F" ? "女性" : "男性";
 
     const ptHeader = metrics && metrics.valid
-      ? `${p.age}歳 ${sexJa} / ${p.heightCm}cm, ${p.weightKg}kg (BMI ${fmt(metrics.bmi, 1)}, IBW ${fmt(metrics.ibw, 1)}kg, AdjBW ${fmt(metrics.adjbw, 1)}kg)\nSCr ${p.scr} mg/dL, CrCl(CG) ${fmt(metrics.crcl, 1)} mL/min [${metrics.cgWeightLabel}], eGFR ${fmt(metrics.egfr, 1)} mL/min/1.73m²${p.dialysis === "hd" ? " [血液透析]" : ""}`
+      ? `${p.age}歳 ${sexJa} / ${p.weightKg}kg (SCr ${p.scr}, CrCl ${fmt(metrics.crcl, 1)} mL/min, eGFR ${fmt(metrics.egfr, 1)})${p.dialysis === "hd" ? " [HD]" : ""}`
       : "患者情報未入力";
 
     if (state.reportFormat === "soap") {
       const lines = [
-        "【バンコマイシン TDM 評価・投与設計（SOAP）】",
-        `[O] 患者背景：${ptHeader}`,
-        `目標PK/PD：AUC24/MIC 400–600（想定MIC ${mic} µg/mL）`,
+        "【バンコマイシン TDM 評価（SOAP）】",
+        `[O] ${ptHeader} / 目標 AUC24/MIC 400–600 (MIC ${mic})`,
       ];
-      if (tr && tr.ok) {
-        lines.push(`・トラフ法：現行 ${tr.dose}mg q${tr.tau}h → 実測トラフ ${fmt(tr.measured, 1)} µg/mL（${tr.category}）${tr.measured > 15 ? ` / 15以下までの推定待機時間 ${fmt(tr.holdTo15, 1)}h` : ""}`);
+      if (tr && tr.ok) lines.push(`・トラフ法：${tr.dose}mg q${tr.tau}h → 実測 ${fmt(tr.measured, 1)} µg/mL（${tr.category}）`);
+      if (by && by.ok) lines.push(`・ベイジアン（${by.modelName}）：CL ${fmt(by.posteriorConstants.cl, 2)} L/h, Vss ${fmt(by.posteriorConstants.vss, 1)} L, t1/2 ${fmt(by.posteriorConstants.tHalfBeta, 1)} h`);
+      if (tp && tp.ok) lines.push(`・2点一次速度論：C1=${fmt(tp.c1, 1)} / C2=${fmt(tp.c2, 1)} → ke ${fmt(tp.ke, 4)}, Vd ${fmt(tp.vd, 1)} L, CL ${fmt(tp.cl, 2)} L/h, AUC24 ${fmt(tp.auc24Trap, 0)}`);
+      const rec = state.activeTab === "twopoint" ? tpRec || byRec : byRec || tpRec;
+      if (rec) {
+        lines.push(`[A/P] VCM ${rec.dose} mg q${rec.tau}h（点滴 ${rec.duration}h以上）へ調整推奨（予測定常 AUC24 ${fmt(rec.auc24, 0)} / トラフ ${fmt(rec.cmin, 1)} µg/mL）。SCr推移および次回TDMを確認。`);
       }
-      if (by && by.ok) {
-        const obsStr = by.obsResults.map((r) => `${r.label || "採血"}(${fmt(r.time, 1)}h)=${fmt(r.conc, 1)}`).join(", ");
-        lines.push(`・ベイジアン解析（${by.modelName}）：実測[${obsStr}] → 個別化 CL ${fmt(by.posteriorConstants.cl, 2)} L/h, Vss ${fmt(by.posteriorConstants.vss, 1)} L, t1/2β ${fmt(by.posteriorConstants.tHalfBeta, 1)} h, 直近24h AUC ${fmt(by.aucRecent24, 0)} µg·h/mL`);
-      }
-      if (tp && tp.ok) {
-        lines.push(`・2点採血一次速度論式：${tp.dose}mg q${tp.tau}h, C1=${fmt(tp.c1, 1)} / C2=${fmt(tp.c2, 1)} µg/mL → ke ${fmt(tp.ke, 4)} h⁻¹, t1/2 ${fmt(tp.tHalf, 1)} h, Vd ${fmt(tp.vd, 1)} L, CL ${fmt(tp.cl, 2)} L/h, AUC24(対数台形) ${fmt(tp.auc24Trap, 0)} µg·h/mL`);
-      }
-      lines.push("[A] 評価：");
-      if (by && by.ok && byRec) {
-        lines.push(`ベイジアン解析に基づき目標AUC 400–600達成のため、${byRec.dose} mg q${byRec.tau}h（点滴${byRec.duration}h以上）への調整が適切（予測定常AUC24 ${fmt(byRec.auc24, 0)}, 予測トラフ ${fmt(byRec.cmin, 1)} µg/mL）。`);
-      } else if (tp && tp.ok && tpRec) {
-        lines.push(`2点一次速度論式に基づき、${tpRec.dose} mg q${tpRec.tau}h（点滴${tpRec.duration}h以上）への調整が適切（予測定常AUC24 ${fmt(tpRec.auc24, 0)}, 予測トラフ ${fmt(tpRec.cmin, 1)} µg/mL）。`);
-      }
-      lines.push("[P] プラン：");
-      const planRec = byRec || tpRec;
-      if (planRec) {
-        lines.push(`1) VCM ${planRec.dose} mg q${planRec.tau}h（点滴時間 ${planRec.duration} 時間以上・10–15 mg/min以下）`);
-      }
-      lines.push("2) SCr・尿量・腎毒性併用薬（TAZ/PIPC等）の推移を連日モニタリング。");
-      lines.push("3) レジメン変更後、定常到達時期（3〜4回目投与前後）または腎機能変動時に次回TDM再検。");
       return lines.join("\n");
     }
 
-    // Pharmacist TDM Formal Report
     const lines = [
-      "================ バンコマイシン TDM 解析報告書 ================",
-      `■ 患者情報\n${ptHeader}`,
-      `■ 目標治療域：AUC24/MIC 400–600（MIC = ${mic} µg/mL）`,
+      "=== バンコマイシン TDM 解析報告書 ===",
+      `患者：${ptHeader}`,
+      `目標：AUC24/MIC 400–600 (MIC = ${mic} µg/mL)`,
       "",
     ];
     if (by && by.ok) {
-      lines.push(`■ ベイジアン解析（${by.modelName}）`);
-      lines.push(`  実測値: ${by.obsResults.map((r) => `${r.label || "採血"} ${fmt(r.time, 1)}h: ${fmt(r.conc, 1)} µg/mL (予測 ${fmt(r.postPred, 1)})`).join(" / ")}`);
-      lines.push(`  個別化PK: CL = ${fmt(by.posteriorConstants.cl, 2)} L/h (母集団 ${fmt(by.priorConstants.cl, 2)}), Vss = ${fmt(by.posteriorConstants.vss, 1)} L, t1/2β = ${fmt(by.posteriorConstants.tHalfBeta, 1)} h`);
-      lines.push(`  直近24h AUC = ${fmt(by.aucRecent24, 0)} µg·h/mL`);
-      if (byRec) {
-        lines.push(`  推奨レジメン: ${byRec.dose} mg q${byRec.tau}h (点滴 ${byRec.duration}h) → 予測定常 AUC24 = ${fmt(byRec.auc24, 0)} / トラフ = ${fmt(byRec.cmin, 1)} µg/mL`);
-      }
-      lines.push("");
+      lines.push(`[ベイジアン解析: ${by.modelName}]`);
+      lines.push(`  CL ${fmt(by.posteriorConstants.cl, 2)} L/h / Vss ${fmt(by.posteriorConstants.vss, 1)} L / t1/2β ${fmt(by.posteriorConstants.tHalfBeta, 1)} h`);
+      if (byRec) lines.push(`  推奨：${byRec.dose} mg q${byRec.tau}h（点滴${byRec.duration}h）→ AUC24 ${fmt(byRec.auc24, 0)} / トラフ ${fmt(byRec.cmin, 1)}`);
     }
     if (tp && tp.ok) {
-      lines.push("■ 2点採血・一次速度論式（Sawchuk-Zaske / 対数台形法）");
-      lines.push(`  現行: ${tp.dose} mg q${tp.tau}h (点滴 ${tp.duration}h) / C1=${fmt(tp.c1, 1)} (${fmt(tp.t1, 1)}h), C2=${fmt(tp.c2, 1)} (${fmt(tp.t2, 1)}h)`);
-      lines.push(`  算出PK: ke = ${fmt(tp.ke, 4)} h⁻¹, t1/2 = ${fmt(tp.tHalf, 1)} h, Vd = ${fmt(tp.vd, 1)} L, CL = ${fmt(tp.cl, 2)} L/h`);
-      lines.push(`  外挿値: Cmax = ${fmt(tp.cmax, 1)} µg/mL, Cmin = ${fmt(tp.cmin, 1)} µg/mL`);
-      lines.push(`  AUC24: 対数台形法 ${fmt(tp.auc24Trap, 0)} µg·h/mL ／ 厳密法 ${fmt(tp.auc24SteadyStateExact, 0)} µg·h/mL`);
-      if (tpRec) {
-        lines.push(`  推奨レジメン: ${tpRec.dose} mg q${tpRec.tau}h (点滴 ${tpRec.duration}h) → 予測定常 AUC24 = ${fmt(tpRec.auc24, 0)} / トラフ = ${fmt(tpRec.cmin, 1)} µg/mL`);
-      }
-      lines.push("");
+      lines.push(`[2点採血 一次速度論式]`);
+      lines.push(`  ke ${fmt(tp.ke, 4)} h⁻¹ / t1/2 ${fmt(tp.tHalf, 1)} h / Vd ${fmt(tp.vd, 1)} L / CL ${fmt(tp.cl, 2)} L/h`);
+      lines.push(`  AUC24：対数台形 ${fmt(tp.auc24Trap, 0)} / 厳密 ${fmt(tp.auc24SteadyStateExact, 0)} µg·h/mL`);
+      if (tpRec) lines.push(`  推奨：${tpRec.dose} mg q${tpRec.tau}h（点滴${tpRec.duration}h）→ AUC24 ${fmt(tpRec.auc24, 0)} / トラフ ${fmt(tpRec.cmin, 1)}`);
     }
-    if (tr && tr.ok) {
-      lines.push("■ トラフ値ガイド評価");
-      lines.push(`  現行 ${tr.dose} mg q${tr.tau}h / 実測トラフ ${fmt(tr.measured, 1)} µg/mL → ${tr.category}`);
-      if (tr.measured > 15) {
-        lines.push(`  推定休薬時間: 15 µg/mL以下まで約 ${fmt(tr.holdTo15, 1)} 時間（目標 ${fmt(tr.targetTrough, 1)} まで約 ${fmt(tr.holdToTarget, 1)} 時間）`);
-      }
-    }
-    lines.push("===============================================================");
     return lines.join("\n");
   }
-
-  // =========================================================================
-  // Master Recalculate & Render
-  // =========================================================================
 
   function recalculateAndRender() {
     const metrics = PK.calcPatientMetrics(state.patient);
     lastComputed.metrics = metrics;
-
-    renderPatientPanel(metrics);
-    renderTroughTab(metrics);
-    renderBayesianTab(metrics);
-    renderTwoPointTab(metrics);
-    renderCompareTab(metrics);
-  }
-
-  async function copyReportToClipboard() {
-    const txt = $("reportTextarea").value || buildEmrReport(lastComputed.metrics, Number(state.target.mic) || 1.0);
-    try {
-      await navigator.clipboard.writeText(txt);
-      showToast("カルテ記載・TDM報告書をクリップボードにコピーしました");
-    } catch {
-      const ta = $("reportTextarea");
-      ta.select();
-      document.execCommand("copy");
-      showToast("テキストをコピーしました");
-    }
+    renderPatientStrip(metrics);
+    renderTrough(metrics);
+    renderBayesian(metrics);
+    renderTwoPoint(metrics);
+    if (!$("modalCompare").classList.contains("hidden")) renderCompareModal();
+    if (!$("modalReport").classList.contains("hidden")) $("reportTextarea").value = buildReportText();
   }
 
   // =========================================================================
@@ -4882,81 +3977,100 @@ button, input, select, textarea {
 
   function bindEvents() {
     // Tabs
-    document.querySelectorAll(".mode-tab").forEach((btn) => {
+    document.querySelectorAll(".method-tab").forEach((btn) => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
 
-    // Presets
-    $("presetChips").addEventListener("click", (e) => {
-      const btn = e.target.closest(".preset-chip");
-      if (!btn) return;
-      const preset = PRESETS[btn.dataset.preset];
-      if (!preset) return;
-      const cloned = deepClone(preset);
+    // Patient detail drawer toggle
+    $("btnTogglePatientDetail").addEventListener("click", () => {
+      const drawer = $("patientDetailDrawer");
+      const open = drawer.classList.toggle("hidden") === false;
+      $("btnTogglePatientDetail").setAttribute("aria-expanded", open ? "true" : "false");
+      $("btnTogglePatientDetail").textContent = open ? "詳細を閉じる ▴" : "詳細・初期量 ▾";
+    });
+
+    // Preset dropdown
+    $("presetSelect").addEventListener("change", (e) => {
+      const key = e.target.value;
+      if (!key || !PRESETS[key]) return;
+      const cloned = deepClone(PRESETS[key]);
+      rebuildBayesFromQuick(cloned.bayesian);
       state.patient = cloned.patient;
       state.target = cloned.target;
       state.trough = cloned.trough;
       state.bayesian = cloned.bayesian;
       state.twopoint = cloned.twopoint;
+      e.target.value = "";
       saveState();
-      syncInputsFromState();
+      syncInputs();
       recalculateAndRender();
-      showToast(`症例プリセット読込：${preset.label}`);
+      showToast(`症例サンプル読込：${PRESETS[key].label}`);
     });
 
-    // Reset button
-    $("btnResetAll").addEventListener("click", () => {
-      state = defaultState();
-      saveState();
-      syncInputsFromState();
-      recalculateAndRender();
-      showToast("入力パラメータを初期値にリセットしました");
+    // Modals
+    $("btnOpenCompare").addEventListener("click", () => {
+      renderCompareModal();
+      $("modalCompare").classList.remove("hidden");
+    });
+    $("btnOpenReport").addEventListener("click", () => {
+      $("reportTextarea").value = buildReportText();
+      $("modalReport").classList.remove("hidden");
+    });
+    document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+      btn.addEventListener("click", () => $(btn.dataset.closeModal).classList.add("hidden"));
+    });
+    ["modalCompare", "modalReport"].forEach((id) => {
+      $(id).addEventListener("click", (e) => {
+        if (e.target === $(id)) $(id).classList.add("hidden");
+      });
     });
 
-    // Patient inputs
+    $("btnCopyReport").addEventListener("click", async () => {
+      const txt = $("reportTextarea").value;
+      try {
+        await navigator.clipboard.writeText(txt);
+      } catch {
+        $("reportTextarea").select();
+        document.execCommand("copy");
+      }
+      showToast("クリップボードにコピーしました");
+    });
+
+    // Helpers
     const bindNum = (id, setter) => {
       $(id).addEventListener("input", (e) => {
-        const val = parseFloat(e.target.value);
-        if (Number.isFinite(val)) {
-          setter(val);
+        const v = parseFloat(e.target.value);
+        if (Number.isFinite(v)) {
+          setter(v);
           saveState();
           recalculateAndRender();
         }
       });
     };
+    const bindSeg = (id, setter) => {
+      $(id).addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-val]");
+        if (!btn) return;
+        setter(btn.dataset.val);
+        setSeg(id, btn.dataset.val);
+        saveState();
+        recalculateAndRender();
+      });
+    };
 
+    // Patient inputs
     bindNum("ptAge", (v) => (state.patient.age = v));
     bindNum("ptHeight", (v) => (state.patient.heightCm = v));
     bindNum("ptWeight", (v) => (state.patient.weightKg = v));
     bindNum("ptScr", (v) => (state.patient.scr = v));
     bindNum("targetMic", (v) => (state.target.mic = v));
     bindNum("targetAucCenter", (v) => (state.target.aucCenter = v));
-
-    $("ptScrFloor").addEventListener("change", (e) => {
-      state.patient.scrFloor06 = e.target.checked;
-      saveState();
-      recalculateAndRender();
-    });
-
-    const bindSeg = (id, setter) => {
-      $(id).addEventListener("click", (e) => {
-        const btn = e.target.closest("button[data-val]");
-        if (!btn) return;
-        setter(btn.dataset.val);
-        setSegmentedActive(id, btn.dataset.val);
-        saveState();
-        recalculateAndRender();
-      });
-    };
+    $("ptScrFloor").addEventListener("change", (e) => { state.patient.scrFloor06 = e.target.checked; saveState(); recalculateAndRender(); });
 
     bindSeg("sexControl", (v) => (state.patient.sex = v));
     bindSeg("dialysisControl", (v) => (state.patient.dialysis = v));
     bindSeg("weightBasisControl", (v) => (state.patient.weightBasis = v));
-    bindSeg("reportFormatControl", (v) => (state.reportFormat = v));
-    bindSeg("tpModeControl", (v) => {
-      state.twopoint.mode = v;
-      updateTwoPointModeUI();
-    });
+    bindSeg("reportFormatControl", (v) => { state.reportFormat = v; $("reportTextarea").value = buildReportText(); });
 
     // Trough inputs
     bindNum("trDose", (v) => (state.trough.dose = v));
@@ -4968,158 +4082,108 @@ button, input, select, textarea {
     $("trSevere").addEventListener("change", (e) => { state.trough.isSevere = e.target.checked; saveState(); recalculateAndRender(); });
     $("trNephro").addEventListener("change", (e) => { state.trough.nephrotoxins = e.target.checked; saveState(); recalculateAndRender(); });
 
-    // Trough -> Bayesian bridge button
     $("btnTroughToBayes").addEventListener("click", () => {
       const tr = state.trough;
-      const count = tr.isSteadyState ? 4 : 2;
-      const doses = PK.buildRegimenDoses({ loadingDose: 0, dose: tr.dose, tau: tr.tau, duration: tr.duration, numDoses: count });
-      state.bayesian.gen = { load: 0, dose: tr.dose, tau: tr.tau, dur: tr.duration, count };
-      state.bayesian.doses = doses.map((d) => ({ time: d.time, amount: d.amount, duration: d.duration }));
-      state.bayesian.obs = [{ label: `トラフ (${count}回目直前)`, time: (count - 1) * tr.tau - 0.5, conc: tr.trough }];
+      state.bayesian.sampleMode = "1pt";
+      state.bayesian.quickTrough = tr.trough;
+      state.bayesian.gen = { load: 0, dose: tr.dose, tau: tr.tau, dur: tr.duration, count: tr.isSteadyState ? 4 : 2 };
+      rebuildBayesFromQuick(state.bayesian);
       state.bayesian.next = { dose: tr.dose, tau: tr.tau, duration: tr.duration, holdExtra: 0 };
       saveState();
-      syncInputsFromState();
+      syncInputs();
       switchTab("bayesian");
-      showToast("トラフ条件をベイジアン解析へ転送しました");
+      showToast("トラフ値をベイジアン解析へ反映しました");
     });
 
-    // Bayesian Model Cards
-    $("bayesModelCards").addEventListener("click", (e) => {
-      const btn = e.target.closest(".model-card");
-      if (!btn) return;
-      state.bayesian.modelId = btn.dataset.model;
-      $("bayesModelCards").querySelectorAll(".model-card").forEach((b) => b.classList.toggle("active", b === btn));
+    // Bayesian quick inputs (auto-rebuild schedule live!)
+    const onBayesQuickChange = () => {
+      rebuildBayesFromQuick(state.bayesian);
+      renderBayesMiniTables();
       saveState();
       recalculateAndRender();
+    };
+    bindSeg("bayesModelSeg", (v) => (state.bayesian.modelId = v));
+    bindSeg("bayesSampleModeSeg", (v) => {
+      state.bayesian.sampleMode = v;
+      $("bQuickPeakWrap").classList.toggle("hidden", v === "1pt");
+      onBayesQuickChange();
     });
 
-    // Bayesian Quick Dose Generator
-    $("btnGenDoses").addEventListener("click", () => {
-      const load = parseFloat($("bgLoad").value) || 0;
-      const dose = parseFloat($("bgDose").value) || 1000;
-      const tau = Math.max(4, parseFloat($("bgTau").value) || 12);
-      const dur = Math.max(0.5, parseFloat($("bgDur").value) || 1);
-      const count = Math.max(1, Math.min(15, parseInt($("bgCount").value, 10) || 4));
-      state.bayesian.gen = { load, dose, tau, dur, count };
-      const doses = PK.buildRegimenDoses({ loadingDose: load, dose, tau, duration: dur, numDoses: count });
-      state.bayesian.doses = doses.map((d) => ({ time: d.time, amount: d.amount, duration: d.duration }));
-      saveState();
-      renderBayesTables();
-      recalculateAndRender();
-      showToast(`投与歴 ${count}回分を生成しました`);
-    });
+    const bindBayesQuick = (id, setter) => {
+      $(id).addEventListener("input", (e) => {
+        const v = parseFloat(e.target.value);
+        if (Number.isFinite(v)) {
+          setter(v);
+          onBayesQuickChange();
+        }
+      });
+    };
+    bindBayesQuick("bgDose", (v) => (state.bayesian.gen.dose = v));
+    bindBayesQuick("bgTau", (v) => (state.bayesian.gen.tau = Math.max(4, v)));
+    bindBayesQuick("bgLoad", (v) => (state.bayesian.gen.load = Math.max(0, v)));
+    bindBayesQuick("bgCount", (v) => (state.bayesian.gen.count = Math.max(1, Math.min(15, Math.round(v)))));
+    bindBayesQuick("bgDur", (v) => (state.bayesian.gen.dur = Math.max(0.5, v)));
+    bindBayesQuick("bQuickTrough", (v) => (state.bayesian.quickTrough = v));
+    bindBayesQuick("bQuickPeak", (v) => (state.bayesian.quickPeak = v));
 
+    // Bayesian advanced table edits
     $("btnAddDoseRow").addEventListener("click", () => {
       const arr = state.bayesian.doses;
       const last = arr[arr.length - 1];
-      const step = state.bayesian.gen.tau || 12;
-      arr.push({
-        time: last ? last.time + step : 0,
-        amount: last ? last.amount : 1000,
-        duration: last ? last.duration : 1,
-      });
-      saveState();
-      renderBayesTables();
-      recalculateAndRender();
+      arr.push({ time: last ? last.time + (state.bayesian.gen.tau || 12) : 0, amount: last ? last.amount : 1000, duration: last ? last.duration : 1 });
+      saveState(); renderBayesMiniTables(); recalculateAndRender();
     });
-
     $("btnAddObsRow").addEventListener("click", () => {
-      const arr = state.bayesian.obs;
-      const lastDose = state.bayesian.doses[state.bayesian.doses.length - 1];
-      arr.push({
-        label: `採血 ${arr.length + 1}`,
-        time: lastDose ? lastDose.time + lastDose.duration + 2 : 12,
-        conc: 15.0,
-      });
-      saveState();
-      renderBayesTables();
-      recalculateAndRender();
+      const last = state.bayesian.doses[state.bayesian.doses.length - 1];
+      state.bayesian.obs.push({ label: "追加採血", time: last ? last.time + 2 : 12, conc: 15 });
+      saveState(); renderBayesMiniTables(); recalculateAndRender();
     });
 
-    $("btnPreset1Pt").addEventListener("click", () => {
-      const doses = state.bayesian.doses;
-      const last = doses[doses.length - 1];
-      const tTrough = last ? Math.max(1, last.time - 0.5) : 35.5;
-      state.bayesian.obs = [{ label: "トラフ (投与直前)", time: tTrough, conc: 13.5 }];
-      saveState();
-      renderBayesTables();
-      recalculateAndRender();
-    });
-
-    $("btnPreset2Pt").addEventListener("click", () => {
-      const doses = state.bayesian.doses;
-      const last = doses[doses.length - 1];
-      const tTrough = last ? Math.max(1, last.time - 0.5) : 35.5;
-      const tPeak = last ? last.time + last.duration + 2 : 39.0;
-      state.bayesian.obs = [
-        { label: "トラフ (投与直前)", time: tTrough, conc: 13.5 },
-        { label: "ピーク (終了2h後)", time: tPeak, conc: 28.0 },
-      ];
-      saveState();
-      renderBayesTables();
-      recalculateAndRender();
-    });
-
-    // Delegated edits/deletes on Bayesian tables
-    const handleBayesTableInput = (e) => {
+    const handleMiniInput = (e) => {
       const inp = e.target.closest("input[data-btype]");
       if (!inp) return;
       const idx = parseInt(inp.dataset.idx, 10);
-      const field = inp.dataset.field;
+      const val = parseFloat(inp.value);
+      if (!Number.isFinite(val)) return;
       const list = inp.dataset.btype === "dose" ? state.bayesian.doses : state.bayesian.obs;
-      if (!list[idx]) return;
-      if (field === "label") {
-        list[idx][field] = inp.value;
-      } else {
-        const val = parseFloat(inp.value);
-        if (!Number.isFinite(val)) return;
-        list[idx][field] = val;
+      if (list[idx]) {
+        list[idx][inp.dataset.field] = val;
+        saveState();
+        recalculateAndRender();
       }
-      saveState();
-      recalculateAndRender();
     };
-    $("bayesDoseTbody").addEventListener("input", handleBayesTableInput);
-    $("bayesObsTbody").addEventListener("input", handleBayesTableInput);
+    $("bayesDoseTbody").addEventListener("input", handleMiniInput);
+    $("bayesObsTbody").addEventListener("input", handleMiniInput);
 
-    const handleBayesDelete = (e) => {
+    const handleMiniDel = (e) => {
       const btn = e.target.closest("button[data-bdel]");
       if (!btn) return;
-      const idx = parseInt(btn.dataset.idx, 10);
       const list = btn.dataset.bdel === "dose" ? state.bayesian.doses : state.bayesian.obs;
-      if (list.length <= 1) {
-        showToast("最低1行は残す必要があります");
-        return;
-      }
-      list.splice(idx, 1);
-      saveState();
-      renderBayesTables();
-      recalculateAndRender();
+      if (list.length <= 1) return;
+      list.splice(parseInt(btn.dataset.idx, 10), 1);
+      saveState(); renderBayesMiniTables(); recalculateAndRender();
     };
-    $("bayesDoseTbody").addEventListener("click", handleBayesDelete);
-    $("bayesObsTbody").addEventListener("click", handleBayesDelete);
+    $("bayesDoseTbody").addEventListener("click", handleMiniDel);
+    $("bayesObsTbody").addEventListener("click", handleMiniDel);
 
-    // Bayesian Next Regimen Inputs
-    bindNum("simNextDose", (v) => (state.bayesian.next.dose = v));
-    bindNum("simNextTau", (v) => (state.bayesian.next.tau = v));
-    bindNum("simNextDur", (v) => (state.bayesian.next.duration = v));
-    bindNum("simHoldExtra", (v) => (state.bayesian.next.holdExtra = v));
+    bindNum("simNextDose", (v) => { state.bayesian.next.dose = v; state.bayesian.next.duration = infHours(v); });
+    bindNum("simNextTau", (v) => (state.bayesian.next.tau = Math.max(4, v)));
+    bindNum("simHoldExtra", (v) => (state.bayesian.next.holdExtra = Math.max(0, v)));
 
-    // Click recommendation row in Bayesian tab
-    $("bayesRecsCard").addEventListener("click", (e) => {
-      const tr = e.target.closest("tr[data-apply-bayes-dose]");
-      if (!tr) return;
-      state.bayesian.next.dose = Number(tr.dataset.applyBayesDose);
-      state.bayesian.next.tau = Number(tr.dataset.applyBayesTau);
-      state.bayesian.next.duration = Number(tr.dataset.applyBayesDur);
+    $("bayesRecsPanel").addEventListener("click", (e) => {
+      const card = e.target.closest("[data-apply-bayes-dose]");
+      if (!card) return;
+      state.bayesian.next.dose = Number(card.dataset.applyBayesDose);
+      state.bayesian.next.tau = Number(card.dataset.applyBayesTau);
+      state.bayesian.next.duration = Number(card.dataset.applyBayesDur);
       $("simNextDose").value = state.bayesian.next.dose;
       $("simNextTau").value = state.bayesian.next.tau;
-      $("simNextDur").value = state.bayesian.next.duration;
       saveState();
       recalculateAndRender();
-      showToast(`変更後シミュレーションに ${state.bayesian.next.dose} mg q${state.bayesian.next.tau}h を適用しました`);
     });
 
     // Two-point inputs
+    bindSeg("tpModeControl", (v) => { state.twopoint.mode = v; updateTwoPointModeUI(); });
     bindNum("tpDose", (v) => (state.twopoint.dose = v));
     bindNum("tpTau", (v) => (state.twopoint.tau = v));
     bindNum("tpDur", (v) => (state.twopoint.duration = v));
@@ -5128,9 +4192,8 @@ button, input, select, textarea {
     bindNum("tpT1Post", (v) => (state.twopoint.t1PostInf = v));
     bindNum("tpC2", (v) => (state.twopoint.c2 = v));
     bindNum("tpT2Val", (v) => (state.twopoint.t2Val = v));
-    bindNum("tpNewDose", (v) => (state.twopoint.newDose = v));
-    bindNum("tpNewTau", (v) => (state.twopoint.newTau = v));
-    bindNum("tpNewDur", (v) => (state.twopoint.newDur = v));
+    bindNum("tpNewDose", (v) => { state.twopoint.newDose = v; state.twopoint.newDur = infHours(v); });
+    bindNum("tpNewTau", (v) => (state.twopoint.newTau = Math.max(4, v)));
 
     document.querySelectorAll('input[name="tpT2Type"]').forEach((r) => {
       r.addEventListener("change", (e) => {
@@ -5143,59 +4206,37 @@ button, input, select, textarea {
       });
     });
 
-    // Click recommendation row in Two-Point tab
-    $("twoPointRecsCard").addEventListener("click", (e) => {
-      const tr = e.target.closest("tr[data-apply-tp-dose]");
-      if (!tr) return;
-      state.twopoint.newDose = Number(tr.dataset.applyTpDose);
-      state.twopoint.newTau = Number(tr.dataset.applyTpTau);
-      state.twopoint.newDur = Number(tr.dataset.applyTpDur);
+    $("twoPointRecsPanel").addEventListener("click", (e) => {
+      const card = e.target.closest("[data-apply-tp-dose]");
+      if (!card) return;
+      state.twopoint.newDose = Number(card.dataset.applyTpDose);
+      state.twopoint.newTau = Number(card.dataset.applyTpTau);
+      state.twopoint.newDur = Number(card.dataset.applyTpDur);
       $("tpNewDose").value = state.twopoint.newDose;
       $("tpNewTau").value = state.twopoint.newTau;
-      $("tpNewDur").value = state.twopoint.newDur;
       saveState();
       recalculateAndRender();
-      showToast(`比較シミュレーションに ${state.twopoint.newDose} mg q${state.twopoint.newTau}h を適用しました`);
     });
 
-    // Two-Point -> Bayesian bridge button
     $("btnTwoPointToBayes").addEventListener("click", () => {
       const tp = state.twopoint;
       const res = lastComputed.tpRes;
-      if (!res || !res.ok) {
-        showToast("有効な2点採血データを入力してください");
-        return;
-      }
-      const isNonSs = tp.mode === "non_ss";
-      const count = isNonSs ? 1 : 4;
-      const doses = PK.buildRegimenDoses({ loadingDose: 0, dose: tp.dose, tau: tp.tau, duration: tp.duration, numDoses: count });
-      const baseT = doses[doses.length - 1].time;
-      const obs = [];
-      if (tp.mode === "ss_pre_trough") {
-        obs.push({ label: "投与前トラフ (C2)", time: Math.max(0.5, baseT - tp.t2Val), conc: tp.c2 });
-        obs.push({ label: "ピーク (C1)", time: baseT + res.t1, conc: tp.c1 });
-      } else {
-        obs.push({ label: "ピーク (C1)", time: baseT + res.t1, conc: tp.c1 });
-        obs.push({ label: "トラフ (C2)", time: baseT + res.t2, conc: tp.c2 });
-      }
-      state.bayesian.gen = { load: 0, dose: tp.dose, tau: tp.tau, dur: tp.duration, count };
-      state.bayesian.doses = doses.map((d) => ({ time: d.time, amount: d.amount, duration: d.duration }));
-      state.bayesian.obs = obs;
+      if (!res || !res.ok) return;
+      state.bayesian.sampleMode = "2pt";
+      state.bayesian.quickTrough = tp.c2;
+      state.bayesian.quickPeak = tp.c1;
+      state.bayesian.gen = { load: 0, dose: tp.dose, tau: tp.tau, dur: tp.duration, count: tp.mode === "non_ss" ? 1 : 4 };
+      rebuildBayesFromQuick(state.bayesian);
       state.bayesian.next = { dose: tp.newDose, tau: tp.newTau, duration: tp.newDur, holdExtra: 0 };
       saveState();
-      syncInputsFromState();
+      syncInputs();
       switchTab("bayesian");
-      showToast("2点採血データをベイジアン解析へ転送しました");
+      showToast("2点採血データをベイジアン解析へ反映しました");
     });
-
-    // Copy report buttons
-    $("btnCopyReport").addEventListener("click", copyReportToClipboard);
-    $("btnQuickCopyReport").addEventListener("click", copyReportToClipboard);
   }
 
-  // Boot
   bindEvents();
-  syncInputsFromState();
+  syncInputs();
   recalculateAndRender();
 })();
 
