@@ -987,6 +987,71 @@ button, input, select, textarea { font-family: inherit; }
   font-size: 0.72rem;
   color: var(--text-muted);
   padding-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-footer-link {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.btn-footer-link:hover {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+.ref-modal-body {
+  gap: 14px;
+}
+
+.ref-section h3 {
+  margin: 0 0 6px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.ref-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 0.79rem;
+  color: var(--text);
+}
+
+.ref-cite {
+  font-size: 0.74rem;
+  color: var(--text-sub);
+  margin-top: 1px;
+}
+
+.ref-note {
+  font-size: 0.73rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+  line-height: 1.45;
+}
+
+.ref-caution {
+  background: var(--high-bg);
+  border: 1px solid var(--high-border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.ref-caution h3 {
+  color: var(--high-text);
 }
 
 .toast {
@@ -1048,11 +1113,11 @@ button, input, select, textarea { font-family: inherit; }
           </div>
           <div class="ps-field">
             <label for="ptWeight">体重</label>
-            <div class="input-unit sm"><input id="ptWeight" type="number" min="25" max="220" step="0.5" value="64" /><span>kg</span></div>
+            <div class="input-unit sm"><input id="ptWeight" type="number" min="1" max="300" step="any" inputmode="decimal" value="64" /><span>kg</span></div>
           </div>
           <div class="ps-field">
             <label for="ptScr">SCr</label>
-            <div class="input-unit sm"><input id="ptScr" type="number" min="0.2" max="15" step="0.05" value="0.85" /><span>mg/dL</span></div>
+            <div class="input-unit sm"><input id="ptScr" type="number" min="0.05" max="30" step="any" inputmode="decimal" value="0.85" /><span>mg/dL</span></div>
           </div>
 
           <div class="ps-crcl" id="patientCrclSummary">
@@ -1408,9 +1473,91 @@ button, input, select, textarea { font-family: inherit; }
       </div>
 
       <footer class="app-footer">
-        抗菌薬TDM臨床実践ガイドライン2022 / ASHP 2020準拠（支援ツール）。最終判断は臨床経過・腎機能推移・施設手順に基づき確認してください。
+        <span>抗菌薬TDM臨床実践ガイドライン2022 / ASHP 2020準拠（支援ツール）。最終判断は臨床経過・腎機能推移・施設手順に基づき確認してください。</span>
+        <button type="button" class="btn-footer-link" id="btnOpenRefs">根拠・参考文献を見る</button>
       </footer>
     </main>
+
+    <!-- Modal: References & Protocol Sources -->
+    <div class="modal-backdrop hidden" id="modalRefs" role="dialog" aria-modal="true" aria-labelledby="modalRefsTitle">
+      <div class="modal-box">
+        <div class="modal-head">
+          <h2 id="modalRefsTitle">プロトコル根拠・参考文献</h2>
+          <button type="button" class="modal-close" data-close-modal="modalRefs">×</button>
+        </div>
+        <div class="modal-body ref-modal-body">
+          <section class="ref-section">
+            <h3>1. 全体プロトコル・目標治療域</h3>
+            <ul class="ref-list">
+              <li>
+                <strong>抗菌薬TDM臨床実践ガイドライン 2022</strong>（日本化学療法学会・日本TDM学会）
+                <div class="ref-cite">Matsumoto K, Oda K, Shoji K, et al. <em>J Infect Chemother.</em> 2022;28(11):1455–1467.</div>
+                <div class="ref-note">目標 AUC24/MIC = 400–600、トラフ評価レンジ（10–15 / 15–20 / &gt;20 µg/mL）、初回負荷量 25–30 mg/kg、点滴速度（10–15 mg/min以下・1gあたり60分以上）、2点採血推奨基準（重症MRSA・腎機能低下・TAZ/PIPC等併用・q24h投与）、MIC ≥ 2 µg/mL時の代替薬検討。</div>
+              </li>
+              <li>
+                <strong>ASHP / IDSA / PIDS / SIDP 2020 コンセンサスガイドライン</strong>
+                <div class="ref-cite">Rybak MJ, Le J, Lodise TP, et al. <em>Am J Health Syst Pharm.</em> 2020;77(11):835–864.</div>
+                <div class="ref-note">AUCベースTDM管理、初回負荷量上限 3,000 mg、ベイジアン法および2点一次速度論AUC評価。</div>
+              </li>
+            </ul>
+          </section>
+
+          <section class="ref-section">
+            <h3>2. ベイジアン解析の母集団薬物動態（PPK）モデル</h3>
+            <ul class="ref-list">
+              <li>
+                <strong>Yasuhara モデル（日本人成人・2-コンパートメント）</strong>
+                <div class="ref-cite">Yasuhara M, Iga T, Zenda H, et al. <em>Ther Drug Monit.</em> 1998;20(2):139–148.</div>
+                <div class="ref-note">CL = 0.797 × CrCl [mL/min]（CrCl &lt; 85）、CrCl ≥ 85 は 3.51 L/h 固定。Vss = 60.7 L、k12 = 0.525 h⁻¹、k21 = 0.213 h⁻¹、ωCL = 38.5%、ωVss = 25.4%、比例誤差 23.7%。</div>
+              </li>
+              <li>
+                <strong>Goti モデル（国際標準・2-コンパートメント・肥満/ARC対応）</strong>
+                <div class="ref-cite">Goti V, Chaturvedula A, Fossler MJ, Mok S, Jacob JT. <em>Ther Drug Monit.</em> 2018;40(2):212–221.</div>
+                <div class="ref-note">CL = 4.5 × (CrCl/120)^0.8（CrCl上限 150、HD時 ×0.7）、V1 = 58.4 × (TBW/70)（HD時 ×0.5）、V2 = 38.4 L、Q = 6.5 L/h。</div>
+              </li>
+              <li>
+                <strong>Matzke モデル（1-コンパートメント参照）</strong>
+                <div class="ref-cite">Matzke GR, McGory RW, Halstenson CE, Keane WF. <em>Antimicrob Agents Chemother.</em> 1984;25(4):433–437.</div>
+                <div class="ref-note">CL [mL/min] = 0.689 × CrCl + 3.66、Vd = 0.72 L/kg。</div>
+              </li>
+            </ul>
+          </section>
+
+          <section class="ref-section">
+            <h3>3. 2点採血 ＆ 一次速度論式</h3>
+            <ul class="ref-list">
+              <li>
+                <strong>Sawchuk-Zaske 法（点滴静注1-コンパートメント）</strong>
+                <div class="ref-cite">Sawchuk RJ, Zaske DE. <em>J Pharmacokinet Biopharm.</em> 1976;4(2):183–195.</div>
+                <div class="ref-note">2点実測値からの ke・t1/2・外挿 Cmax/Cmin・Vd・CL 算出式。</div>
+              </li>
+              <li>
+                <strong>対数台形法 AUC24（Linear-Log Trapezoidal Method）</strong>
+                <div class="ref-cite">Pai MP, Neely M, Rodvold KA, Lodise TP. <em>Adv Drug Deliv Rev.</em> 2014;77:50–57.</div>
+                <div class="ref-note">点滴相（線形台形）＋消失相（対数台形 / (Cmax − Cmin)/ke）による AUC24 算出。</div>
+              </li>
+            </ul>
+          </section>
+
+          <section class="ref-section">
+            <h3>4. 腎機能・体格の推算式</h3>
+            <ul class="ref-list">
+              <li><strong>Cockcroft-Gault 式（CrCl）</strong>：Cockcroft DW, Gault MH. <em>Nephron.</em> 1976;16(1):31–41.</li>
+              <li><strong>日本人推算 eGFR 式</strong>：Matsuo S, Imai E, Horio M, et al. <em>Am J Kidney Dis.</em> 2009;53(6):982–992.</li>
+              <li><strong>理想体重（IBW）</strong>：Devine BJ. <em>Drug Intell Clin Pharm.</em> 1974;8:650–655. ／ <strong>調整体重（AdjBW）</strong>：IBW + 0.4 × (TBW − IBW)</li>
+            </ul>
+          </section>
+
+          <section class="ref-section ref-caution">
+            <h3>5. 実装上の留意事項</h3>
+            <ul class="ref-list">
+              <li><strong>血液透析（HD）</strong>：透析セッション中の急峻な透析除去カーブは直接モデル化しておらず、母集団パラメータ係数による簡易推算です。透析例は透析前トラフ実測による都度投与判断を優先してください。</li>
+              <li><strong>誤差モデル微調整</strong>：Goti 2018 モデルの加算残差誤差（原著 3.4 mg/L）は実測値への追従性確保のため 1.5 mg/L に調整しています。</li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </div>
 
     <!-- Modal: 3-Method Comparison -->
     <div class="modal-backdrop hidden" id="modalCompare" role="dialog" aria-modal="true" aria-labelledby="modalCompareTitle">
@@ -1474,18 +1621,20 @@ button, input, select, textarea { font-family: inherit; }
    */
   PK.calcPatientMetrics = function (p) {
     const age = Number(p.age);
-    const heightCm = Number(p.heightCm);
     const tbw = Number(p.weightKg);
     const scrRaw = Number(p.scr);
     const isFemale = p.sex === "F";
-    const valid =
-      Number.isFinite(age) && age > 0 && age <= 120 &&
-      Number.isFinite(heightCm) && heightCm >= 100 && heightCm <= 230 &&
-      Number.isFinite(tbw) && tbw >= 20 && tbw <= 250 &&
-      Number.isFinite(scrRaw) && scrRaw > 0.1 && scrRaw <= 25;
+    const heightInput = Number(p.heightCm);
+    const heightValid = Number.isFinite(heightInput) && heightInput >= 80 && heightInput <= 250;
+    const heightCm = heightValid ? heightInput : (isFemale ? 155 : 168);
 
-    if (!valid) {
-      return { valid: false };
+    const reasons = [];
+    if (!(Number.isFinite(age) && age > 0 && age <= 130)) reasons.push("年齢 (1–130)");
+    if (!(Number.isFinite(tbw) && tbw > 0 && tbw <= 400)) reasons.push("体重 (>0 kg)");
+    if (!(Number.isFinite(scrRaw) && scrRaw > 0 && scrRaw <= 50)) reasons.push("SCr (>0 mg/dL)");
+
+    if (reasons.length > 0) {
+      return { valid: false, errorReason: reasons.join("・") + " を確認" };
     }
 
     const heightM = heightCm / 100;
@@ -3200,17 +3349,30 @@ button, input, select, textarea { font-family: inherit; }
   };
 
   function loadState() {
+    const def = defaultState();
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return defaultState();
+      if (!raw) return def;
       const parsed = JSON.parse(raw);
-      const merged = Object.assign(defaultState(), parsed);
+      const merged = Object.assign({}, def, parsed);
+      merged.patient = Object.assign({}, def.patient, parsed.patient || {});
+      merged.target = Object.assign({}, def.target, parsed.target || {});
+      merged.trough = Object.assign({}, def.trough, parsed.trough || {});
+      merged.bayesian = Object.assign({}, def.bayesian, parsed.bayesian || {});
+      merged.twopoint = Object.assign({}, def.twopoint, parsed.twopoint || {});
+
+      // Guard against stale/corrupted patient values trapping CrCl in an error state
+      if (!(Number(merged.patient.age) > 0 && Number(merged.patient.age) <= 130)) merged.patient.age = def.patient.age;
+      if (!(Number(merged.patient.weightKg) > 0 && Number(merged.patient.weightKg) <= 400)) merged.patient.weightKg = def.patient.weightKg;
+      if (!(Number(merged.patient.scr) > 0 && Number(merged.patient.scr) <= 50)) merged.patient.scr = def.patient.scr;
+      if (!(Number(merged.patient.heightCm) >= 80 && Number(merged.patient.heightCm) <= 250)) merged.patient.heightCm = def.patient.heightCm;
+
       if (!merged.bayesian.doses || !merged.bayesian.obs) {
         rebuildBayesFromQuick(merged.bayesian);
       }
       return merged;
     } catch {
-      return defaultState();
+      return def;
     }
   }
 
@@ -3357,7 +3519,7 @@ button, input, select, textarea { font-family: inherit; }
   function renderPatientStrip(metrics) {
     const crclEl = $("patientCrclSummary");
     if (!metrics.valid) {
-      crclEl.innerHTML = `<span class="ps-crcl-label">CrCl</span><strong class="ps-crcl-val" style="color:#dc2626">入力エラー</strong>`;
+      crclEl.innerHTML = `<span class="ps-crcl-label">CrCl</span><strong class="ps-crcl-val" style="color:#dc2626;font-size:0.82rem;">${esc(metrics.errorReason || "入力を確認")}</strong>`;
       $("patientExtraStats").innerHTML = "";
       $("empiricBanner").innerHTML = "";
       return;
@@ -4016,10 +4178,13 @@ button, input, select, textarea { font-family: inherit; }
       $("reportTextarea").value = buildReportText();
       $("modalReport").classList.remove("hidden");
     });
+    $("btnOpenRefs").addEventListener("click", () => {
+      $("modalRefs").classList.remove("hidden");
+    });
     document.querySelectorAll("[data-close-modal]").forEach((btn) => {
       btn.addEventListener("click", () => $(btn.dataset.closeModal).classList.add("hidden"));
     });
-    ["modalCompare", "modalReport"].forEach((id) => {
+    ["modalCompare", "modalReport", "modalRefs"].forEach((id) => {
       $(id).addEventListener("click", (e) => {
         if (e.target === $(id)) $(id).classList.add("hidden");
       });
@@ -4037,8 +4202,23 @@ button, input, select, textarea { font-family: inherit; }
     });
 
     // Helpers
-    const bindNum = (id, setter) => {
+    const bindNum = (id, setter, opts) => {
+      const minPositive = opts && opts.positive;
       $(id).addEventListener("input", (e) => {
+        const raw = e.target.value;
+        if (raw === "" || raw === "." || raw === "0" || raw === "0.") {
+          // While user is mid-typing a decimal (e.g. "0" -> "0.8"), avoid flashing an error
+          if (minPositive) return;
+        }
+        const v = parseFloat(raw);
+        if (Number.isFinite(v)) {
+          if (minPositive && v <= 0) return;
+          setter(v);
+          saveState();
+          recalculateAndRender();
+        }
+      });
+      $(id).addEventListener("blur", (e) => {
         const v = parseFloat(e.target.value);
         if (Number.isFinite(v)) {
           setter(v);
@@ -4059,12 +4239,12 @@ button, input, select, textarea { font-family: inherit; }
     };
 
     // Patient inputs
-    bindNum("ptAge", (v) => (state.patient.age = v));
-    bindNum("ptHeight", (v) => (state.patient.heightCm = v));
-    bindNum("ptWeight", (v) => (state.patient.weightKg = v));
-    bindNum("ptScr", (v) => (state.patient.scr = v));
-    bindNum("targetMic", (v) => (state.target.mic = v));
-    bindNum("targetAucCenter", (v) => (state.target.aucCenter = v));
+    bindNum("ptAge", (v) => (state.patient.age = v), { positive: true });
+    bindNum("ptHeight", (v) => (state.patient.heightCm = v), { positive: true });
+    bindNum("ptWeight", (v) => (state.patient.weightKg = v), { positive: true });
+    bindNum("ptScr", (v) => (state.patient.scr = v), { positive: true });
+    bindNum("targetMic", (v) => (state.target.mic = v), { positive: true });
+    bindNum("targetAucCenter", (v) => (state.target.aucCenter = v), { positive: true });
     $("ptScrFloor").addEventListener("change", (e) => { state.patient.scrFloor06 = e.target.checked; saveState(); recalculateAndRender(); });
 
     bindSeg("sexControl", (v) => (state.patient.sex = v));
